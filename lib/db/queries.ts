@@ -1,15 +1,38 @@
-import { count, inArray, eq, and, lt } from 'drizzle-orm'
+import { count, sum, inArray, eq, and, lt, desc } from 'drizzle-orm'
 import { db } from './index'
 import { products, productVariants, batches, orders } from './schema'
 import type { Batch, OrderStatus } from './schema'
 
 export async function getProducts() {
-  return db.query.products.findMany({
+  const productsWithVariants = await db.query.products.findMany({
     with: {
-      variants: true,
+      variants: {
+        with: {
+          batches: {
+            where: (batches, { ne }) => ne(batches.status, 'failed'),
+            orderBy: (batches, { asc }) => [asc(batches.size)],
+          },
+        },
+      },
     },
     orderBy: (products, { asc }) => [asc(products.name)],
   })
+
+  const batchIds = productsWithVariants.flatMap(p =>
+    p.variants.flatMap(v => v.batches.map(b => b.id))
+  )
+  const counts = await getOrderCountsForBatches(batchIds)
+
+  return productsWithVariants.map(product => ({
+    ...product,
+    variants: product.variants.map(variant => ({
+      ...variant,
+      batches: variant.batches.map(batch => ({
+        ...batch,
+        orderCount: counts[batch.id] ?? 0,
+      })),
+    })),
+  }))
 }
 
 export async function getProductBySlug(slug: string) {
@@ -132,4 +155,76 @@ export async function getOrdersForBatch(
         : eq(orders.batchId, batchId)
     )
     .orderBy(orders.createdAt)
+}
+
+export async function getAllBatchesWithCounts() {
+  const allBatches = await db.query.batches.findMany({
+    with: {
+      variant: {
+        with: { product: true },
+      },
+    },
+    orderBy: (batches, { desc }) => [desc(batches.createdAt)],
+  })
+
+  const batchIds = allBatches.map(b => b.id)
+  const counts = await getOrderCountsForBatches(batchIds)
+
+  return allBatches.map(batch => ({
+    ...batch,
+    orderCount: counts[batch.id] ?? 0,
+  }))
+}
+
+export async function getProductsWithVariants() {
+  return db.query.products.findMany({
+    with: { variants: true },
+    orderBy: (products, { asc }) => [asc(products.name)],
+  })
+}
+
+export async function getAdminStats() {
+  const openBatches = await db
+    .select({ count: count() })
+    .from(batches)
+    .where(eq(batches.status, 'open'))
+
+  const authorizedTotal = await db
+    .select({ total: sum(orders.amount) })
+    .from(orders)
+    .where(eq(orders.status, 'authorized'))
+
+  const capturedTotal = await db
+    .select({ total: sum(orders.amount) })
+    .from(orders)
+    .where(eq(orders.status, 'captured'))
+
+  const ordersByStatus = await db
+    .select({ status: orders.status, count: count() })
+    .from(orders)
+    .groupBy(orders.status)
+
+  return {
+    openBatches: openBatches[0]?.count ?? 0,
+    authorizedAmount: Number(authorizedTotal[0]?.total ?? 0),
+    capturedAmount: Number(capturedTotal[0]?.total ?? 0),
+    ordersByStatus: Object.fromEntries(
+      ordersByStatus.map(r => [r.status, r.count])
+    ),
+  }
+}
+
+export async function getAllOrdersWithDetails() {
+  return db.query.orders.findMany({
+    with: {
+      batch: {
+        with: {
+          variant: {
+            with: { product: true },
+          },
+        },
+      },
+    },
+    orderBy: (orders, { desc }) => [desc(orders.createdAt)],
+  })
 }
