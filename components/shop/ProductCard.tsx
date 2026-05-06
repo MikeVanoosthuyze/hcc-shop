@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import Image from 'next/image'
-import { formatPrice, isBatchActive } from '@/lib/utils'
+import { formatPrice, isBatchActive, cn } from '@/lib/utils'
 import type { Product, ProductVariant, Batch } from '@/lib/db/schema'
 
 type BatchWithCount = Batch & { orderCount: number }
@@ -19,51 +19,55 @@ export function ProductCard({ product, variant }: ProductCardProps) {
 
   return (
     <Link href={`/products/${product.slug}`} className="group block">
-      <div className="rounded-xl border border-[#2a2a2a] bg-[#141414] overflow-hidden transition-colors group-hover:border-[#3a3a3a] group-hover:bg-[#1a1a1a]">
+      <article className={cn(
+        'rounded-xl border overflow-hidden transition-all duration-200',
+        'border-hcc-border bg-hcc-surface',
+        'group-hover:border-[#3a3a3a] group-hover:bg-hcc-elevated'
+      )}>
 
-        <div className="aspect-[3/4] relative bg-gradient-to-br from-[#1e1e1e] to-[#0a0a0a]">
-          {variant.imageUrls && variant.imageUrls.length > 0 ? (
+        <div className="aspect-[3/4] relative overflow-hidden bg-linear-to-br from-hcc-elevated to-hcc-bg">
+          {variant.imageUrls?.[0] ? (
             <Image
               src={variant.imageUrls[0]}
               alt={`${product.name} — ${variant.name}`}
               fill
-              className="object-cover"
+              className="object-cover transition-transform duration-500 group-hover:scale-[1.02]"
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
             />
           ) : (
             <div className="absolute inset-0 flex items-center justify-center">
-              <span className="text-[#2a2a2a] text-4xl font-bold">HCC</span>
+              <span className="text-hcc-border text-4xl font-bold tracking-widest">HCC</span>
             </div>
           )}
 
+          <div className="absolute inset-x-0 bottom-0 h-16 bg-linear-to-t from-black/50 to-transparent" />
+
           {openBatches.length > 0 && (
             <div className="absolute top-3 right-3">
-              <span className="bg-[#e8a0a0] text-[#0a0a0a] text-xs font-bold uppercase tracking-wide px-2 py-1 rounded-full">
-                {openBatches.length} size{openBatches.length > 1 ? 's' : ''} open
+              <span className="bg-hcc-accent text-hcc-bg text-xs font-bold uppercase tracking-wide px-2.5 py-1 rounded-full">
+                {openBatches.length} {openBatches.length === 1 ? 'size' : 'sizes'} open
               </span>
             </div>
           )}
         </div>
 
         <div className="p-4">
-          <p className="text-xs uppercase tracking-widest text-[#888888] mb-0.5">
-            {variant.name}
-          </p>
-          <p className="font-bold uppercase tracking-wide text-[#f5f5f5]">
+          <p className="hcc-label mb-0.5">{variant.name}</p>
+          <p className="font-bold uppercase tracking-wide text-hcc-text leading-tight">
             {product.name}
           </p>
-          {lowestPrice !== null && (
-            <p className="text-sm text-[#888888] mt-1">
-              From {formatPrice(lowestPrice)}
+          {lowestPrice !== null ? (
+            <p className="text-sm text-hcc-muted mt-1.5">
+              From{' '}
+              <span className="font-mono text-hcc-text">{formatPrice(lowestPrice)}</span>
             </p>
-          )}
-          {openBatches.length === 0 && (
-            <p className="text-xs text-[#555] mt-1 uppercase tracking-wide">
+          ) : (
+            <p className="text-xs text-hcc-border mt-1.5 uppercase tracking-wide">
               No open batches
             </p>
           )}
         </div>
-      </div>
+      </article>
     </Link>
   )
 }
