@@ -17,20 +17,17 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className="dark">
-      <body className={`${geist.className} bg-[#0a0a0a] text-[#f5f5f5] antialiased`}>
-        <header className="border-b border-[#2a2a2a]">
+      <body className={`${geist.className} bg-hcc-bg text-hcc-text antialiased`}>
+        <header className="sticky top-0 z-50 border-b border-hcc-border bg-hcc-bg/90 backdrop-blur-sm">
           <div className="max-w-6xl mx-auto px-4 md:px-8 h-14 flex items-center justify-between">
             <a
               href="/"
-              className="font-bold tracking-widest uppercase text-[#f5f5f5] hover:text-[#e8a0a0] transition-colors"
+              className="font-bold tracking-widest uppercase text-hcc-text hover:text-hcc-accent transition-colors text-sm"
             >
               ////HCC
             </a>
             <nav className="flex items-center gap-6">
-              <a
-                href="/"
-                className="text-xs uppercase tracking-widest text-[#888888] hover:text-[#f5f5f5] transition-colors"
-              >
+              <a href="/" className="hcc-label hover:text-hcc-text transition-colors">
                 Shop
               </a>
             </nav>

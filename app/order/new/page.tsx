@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation'
 import { getBatchById } from '@/lib/db/queries'
 import { initializeOrder } from '@/lib/actions/orders'
-import { isBatchActive } from '@/lib/utils'
+import { isBatchActive, formatPrice } from '@/lib/utils'
 import { StripeProvider } from '@/components/shop/StripeProvider'
 import { OrderForm } from '@/components/shop/OrderForm'
 
@@ -21,14 +21,54 @@ export default async function OrderNewPage({ searchParams }: Props) {
   const { clientSecret } = await initializeOrder(batchId)
 
   return (
-    <main className="min-h-screen bg-[#0a0a0a] py-12 px-4">
-      <div className="max-w-lg mx-auto">
-        <h1 className="text-2xl font-bold uppercase tracking-widest text-[#f5f5f5] mb-8">
-          Pre-order
-        </h1>
-        <StripeProvider clientSecret={clientSecret}>
-          <OrderForm batch={batch} batchId={batchId} />
-        </StripeProvider>
+    <main className="min-h-screen bg-hcc-bg py-12 px-4">
+      <div className="max-w-5xl mx-auto">
+
+        <div className="mb-8">
+          <p className="hcc-label mb-1">Pre-order</p>
+          <h1 className="text-2xl font-bold uppercase tracking-widest text-hcc-text">
+            Complete your reservation
+          </h1>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-[1fr_420px] gap-8">
+
+          {/* Left: product summary (desktop only) */}
+          <div className="hidden md:block">
+            <div className="hcc-card p-6 space-y-4">
+              <div>
+                <p className="hcc-label mb-1">{batch.variant.product.name}</p>
+                <p className="text-xl font-bold uppercase tracking-wide text-hcc-text">
+                  {batch.variant.name}
+                </p>
+              </div>
+              <div className="border-t border-hcc-border pt-4 flex gap-6">
+                <div>
+                  <p className="hcc-label mb-0.5">Size</p>
+                  <p className="font-mono font-bold text-hcc-text">{batch.size}</p>
+                </div>
+                <div>
+                  <p className="hcc-label mb-0.5">Price</p>
+                  <p className="font-mono font-bold text-hcc-text">{formatPrice(batch.price)}</p>
+                </div>
+              </div>
+              <div className="border-t border-hcc-border pt-4">
+                <p className="text-xs text-hcc-muted leading-relaxed">
+                  Your card is authorized now but only charged when this batch
+                  reaches its minimum. No charge if it doesn't.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Right: Stripe form */}
+          <div>
+            <StripeProvider clientSecret={clientSecret}>
+              <OrderForm batch={batch} batchId={batchId} />
+            </StripeProvider>
+          </div>
+
+        </div>
       </div>
     </main>
   )
