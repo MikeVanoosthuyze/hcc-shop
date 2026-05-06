@@ -81,3 +81,23 @@ export const ALLOWED_SIZES = [
 ] as const
 
 export type Size = typeof ALLOWED_SIZES[number]
+
+import { relations } from 'drizzle-orm'
+
+export const productsRelations = relations(products, ({ many }) => ({
+  variants: many(productVariants),
+}))
+
+export const productVariantsRelations = relations(productVariants, ({ one, many }) => ({
+  product: one(products, { fields: [productVariants.productId], references: [products.id] }),
+  batches: many(batches),
+}))
+
+export const batchesRelations = relations(batches, ({ one, many }) => ({
+  variant: one(productVariants, { fields: [batches.variantId], references: [productVariants.id] }),
+  orders: many(orders),
+}))
+
+export const ordersRelations = relations(orders, ({ one }) => ({
+  batch: one(batches, { fields: [orders.batchId], references: [batches.id] }),
+}))
