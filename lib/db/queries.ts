@@ -4,12 +4,35 @@ import { products, productVariants, batches, orders } from './schema'
 import type { Batch, OrderStatus } from './schema'
 
 export async function getProducts() {
-  return db.query.products.findMany({
+  const productsWithVariants = await db.query.products.findMany({
     with: {
-      variants: true,
+      variants: {
+        with: {
+          batches: {
+            where: (batches, { ne }) => ne(batches.status, 'failed'),
+            orderBy: (batches, { asc }) => [asc(batches.size)],
+          },
+        },
+      },
     },
     orderBy: (products, { asc }) => [asc(products.name)],
   })
+
+  const batchIds = productsWithVariants.flatMap(p =>
+    p.variants.flatMap(v => v.batches.map(b => b.id))
+  )
+  const counts = await getOrderCountsForBatches(batchIds)
+
+  return productsWithVariants.map(product => ({
+    ...product,
+    variants: product.variants.map(variant => ({
+      ...variant,
+      batches: variant.batches.map(batch => ({
+        ...batch,
+        orderCount: counts[batch.id] ?? 0,
+      })),
+    })),
+  }))
 }
 
 export async function getProductBySlug(slug: string) {
