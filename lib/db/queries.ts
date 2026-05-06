@@ -156,3 +156,29 @@ export async function getOrdersForBatch(
     )
     .orderBy(orders.createdAt)
 }
+
+export async function getAllBatchesWithCounts() {
+  const allBatches = await db.query.batches.findMany({
+    with: {
+      variant: {
+        with: { product: true },
+      },
+    },
+    orderBy: (batches, { desc }) => [desc(batches.createdAt)],
+  })
+
+  const batchIds = allBatches.map(b => b.id)
+  const counts = await getOrderCountsForBatches(batchIds)
+
+  return allBatches.map(batch => ({
+    ...batch,
+    orderCount: counts[batch.id] ?? 0,
+  }))
+}
+
+export async function getProductsWithVariants() {
+  return db.query.products.findMany({
+    with: { variants: true },
+    orderBy: (products, { asc }) => [asc(products.name)],
+  })
+}
