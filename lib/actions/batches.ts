@@ -8,14 +8,14 @@ import {
   getOpenExpiredBatches,
 } from '@/lib/db/queries'
 import type { Batch } from '@/lib/db/schema'
+import { stripe } from '@/lib/stripe'
 
-// STUB: replaced in Phase 3 with real Stripe SDK calls
-async function capturePaymentIntent(_piId: string): Promise<void> {
-  console.log(`[STUB] Would capture PaymentIntent: ${_piId}`)
+async function capturePaymentIntent(piId: string): Promise<void> {
+  await stripe.paymentIntents.capture(piId)
 }
 
-async function cancelPaymentIntent(_piId: string): Promise<void> {
-  console.log(`[STUB] Would cancel PaymentIntent: ${_piId}`)
+async function cancelPaymentIntent(piId: string): Promise<void> {
+  await stripe.paymentIntents.cancel(piId)
 }
 
 export async function confirmBatch(batchId: string): Promise<void> {
