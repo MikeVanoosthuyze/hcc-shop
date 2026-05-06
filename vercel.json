@@ -1,0 +1,8 @@
+{
+  "crons": [
+    {
+      "path": "/api/cron/batches",
+      "schedule": "0 * * * *"
+    }
+  ]
+}
