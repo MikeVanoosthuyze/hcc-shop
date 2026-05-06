@@ -1,4 +1,4 @@
-import { count, inArray, eq, and, lt } from 'drizzle-orm'
+import { count, sum, inArray, eq, and, lt, desc } from 'drizzle-orm'
 import { db } from './index'
 import { products, productVariants, batches, orders } from './schema'
 import type { Batch, OrderStatus } from './schema'
@@ -180,5 +180,51 @@ export async function getProductsWithVariants() {
   return db.query.products.findMany({
     with: { variants: true },
     orderBy: (products, { asc }) => [asc(products.name)],
+  })
+}
+
+export async function getAdminStats() {
+  const openBatches = await db
+    .select({ count: count() })
+    .from(batches)
+    .where(eq(batches.status, 'open'))
+
+  const authorizedTotal = await db
+    .select({ total: sum(orders.amount) })
+    .from(orders)
+    .where(eq(orders.status, 'authorized'))
+
+  const capturedTotal = await db
+    .select({ total: sum(orders.amount) })
+    .from(orders)
+    .where(eq(orders.status, 'captured'))
+
+  const ordersByStatus = await db
+    .select({ status: orders.status, count: count() })
+    .from(orders)
+    .groupBy(orders.status)
+
+  return {
+    openBatches: openBatches[0]?.count ?? 0,
+    authorizedAmount: Number(authorizedTotal[0]?.total ?? 0),
+    capturedAmount: Number(capturedTotal[0]?.total ?? 0),
+    ordersByStatus: Object.fromEntries(
+      ordersByStatus.map(r => [r.status, r.count])
+    ),
+  }
+}
+
+export async function getAllOrdersWithDetails() {
+  return db.query.orders.findMany({
+    with: {
+      batch: {
+        with: {
+          variant: {
+            with: { product: true },
+          },
+        },
+      },
+    },
+    orderBy: (orders, { desc }) => [desc(orders.createdAt)],
   })
 }
