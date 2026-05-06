@@ -12,7 +12,7 @@ type Props = {
 }
 
 function StatusIcon({ status }: { status: OrderStatus }) {
-  const classes = 'w-12 h-12 mx-auto mb-4'
+  const classes = 'w-14 h-14 mx-auto mb-4'
   switch (status) {
     case 'captured':
       return <CheckCircle className={`${classes} text-[#4ade80]`} />
@@ -43,12 +43,12 @@ export default async function OrderStatusPage({ params }: Props) {
       <div className="max-w-lg mx-auto">
 
         {/* Status header */}
-        <div className="text-center mb-8">
+        <div className="text-center mb-10 animate-in fade-in duration-500">
           <StatusIcon status={order.status} />
-          <h1 className="text-2xl font-bold uppercase tracking-widest text-[#f5f5f5] mb-2">
+          <h1 className="text-2xl font-bold uppercase tracking-widest text-hcc-text mb-2">
             {getOrderStatusLabel(order.status)}
           </h1>
-          <p className="text-sm text-[#888888] leading-relaxed">
+          <p className="text-sm text-hcc-muted max-w-sm mx-auto leading-relaxed">
             {getOrderStatusMessage(order.status)}
           </p>
         </div>

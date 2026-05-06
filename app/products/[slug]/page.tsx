@@ -21,19 +21,19 @@ export default async function ProductDetailPage({ params }: Props) {
   const heroImage = variant.imageUrls?.[0] ?? null
 
   return (
-    <main className="min-h-screen bg-[#0a0a0a]">
+    <main className="min-h-screen bg-hcc-bg">
       <div className="max-w-5xl mx-auto px-4 md:px-8 py-12">
 
         <a
           href="/"
-          className="text-xs uppercase tracking-widest text-[#888888] hover:text-[#e8a0a0] transition-colors mb-8 inline-block"
+          className="inline-flex items-center gap-1.5 hcc-label hover:text-hcc-text transition-colors mb-8"
         >
-          ← Back to shop
+          ← All pre-orders
         </a>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-10 mt-4">
 
-          <div className="aspect-[3/4] relative rounded-xl overflow-hidden bg-gradient-to-br from-[#1e1e1e] to-[#0a0a0a]">
+          <div className="aspect-3/4 relative rounded-xl overflow-hidden bg-linear-to-br from-hcc-elevated to-hcc-bg">
             {heroImage ? (
               <Image
                 src={heroImage}
@@ -45,7 +45,7 @@ export default async function ProductDetailPage({ params }: Props) {
               />
             ) : (
               <div className="absolute inset-0 flex items-center justify-center">
-                <span className="text-[#2a2a2a] text-5xl font-bold">HCC</span>
+                <span className="text-hcc-border text-5xl font-bold">HCC</span>
               </div>
             )}
           </div>
@@ -59,8 +59,8 @@ export default async function ProductDetailPage({ params }: Props) {
                     href={`/products/${slug}?variant=${v.id}`}
                     className={`text-xs uppercase tracking-wide px-3 py-1.5 rounded-full border transition-colors ${
                       v.id === variant.id
-                        ? 'border-[#e8a0a0] text-[#e8a0a0]'
-                        : 'border-[#2a2a2a] text-[#888888] hover:border-[#3a3a3a]'
+                        ? 'border-hcc-accent text-hcc-accent'
+                        : 'border-hcc-border text-hcc-muted hover:border-[#3a3a3a]'
                     }`}
                   >
                     {v.name}
@@ -70,34 +70,30 @@ export default async function ProductDetailPage({ params }: Props) {
             )}
 
             <div className="mb-6">
-              <p className="text-xs uppercase tracking-widest text-[#888888] mb-1">
-                {variant.name}
+              <p className="text-xs text-hcc-accent uppercase tracking-widest font-bold mb-1">
+                * Pre-order *
               </p>
-              <h1 className="text-3xl font-bold uppercase tracking-wide text-[#f5f5f5]">
+              <h1 className="text-3xl md:text-4xl font-bold uppercase tracking-widest text-hcc-text">
                 {product.name}
               </h1>
               {product.description && (
-                <p className="mt-3 text-sm text-[#888888] leading-relaxed">
+                <p className="mt-3 text-sm text-hcc-muted leading-relaxed">
                   {product.description}
                 </p>
               )}
             </div>
 
-            <div className="rounded-xl border border-[#2a2a2a] bg-[#141414] p-4 mb-6">
-              <p className="text-xs uppercase tracking-widest text-[#888888] mb-1">
-                How pre-orders work
-              </p>
-              <p className="text-sm text-[#888888] leading-relaxed">
-                Select a size and place your pre-order. Your card is authorized but
-                not charged. Payment is only collected when this batch reaches its
-                minimum of 5 orders.
+            <div className="rounded-xl border border-hcc-accent/20 bg-hcc-accent/5 p-4 mb-6">
+              <p className="hcc-label mb-1.5 text-hcc-accent">How it works</p>
+              <p className="text-sm text-hcc-muted leading-relaxed">
+                Select your size below. Your card is authorized (held) but not charged.
+                Once this batch reaches its minimum of 5 orders, payment is collected
+                and your order goes to Gobik for production.
               </p>
             </div>
 
             <div>
-              <p className="text-xs uppercase tracking-widest text-[#888888] mb-3">
-                Select size
-              </p>
+              <p className="hcc-label mb-3">Select size</p>
               <SizePicker batches={variant.batches} />
             </div>
           </div>
