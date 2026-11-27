@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useLocale } from 'next-intl'
 import { useStripe, useElements, PaymentElement } from '@stripe/react-stripe-js'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -16,6 +17,7 @@ type OrderFormProps = {
 }
 
 export function OrderForm({ batch, batchId }: OrderFormProps) {
+  const locale = useLocale()
   const stripe = useStripe()
   const elements = useElements()
 
@@ -37,7 +39,8 @@ export function OrderForm({ batch, batchId }: OrderFormProps) {
       batchId,
     })
 
-    const returnUrl = `${window.location.origin}/order/confirm?${params.toString()}`
+    const localePrefix = locale === 'nl' ? '' : `/${locale}`
+    const returnUrl = `${window.location.origin}${localePrefix}/order/confirm?${params.toString()}`
 
     const { error: stripeError } = await stripe.confirmPayment({
       elements,

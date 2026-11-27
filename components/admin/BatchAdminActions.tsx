@@ -2,15 +2,17 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { useTranslations } from 'next-intl'
 import { confirmBatch, failBatch } from '@/lib/actions/batches'
 
 export function BatchAdminActions({ batchId }: { batchId: string }) {
   const router = useRouter()
+  const t = useTranslations('Admin.batchActions')
   const [loading, setLoading] = useState(false)
 
   async function handleAction(action: 'confirm' | 'fail') {
-    const label = action === 'confirm' ? 'confirm' : 'fail'
-    if (!confirm(`Are you sure you want to ${label} this batch?`)) return
+    const prompt = action === 'confirm' ? t('confirmPrompt') : t('failPrompt')
+    if (!confirm(prompt)) return
 
     setLoading(true)
     try {
@@ -21,7 +23,7 @@ export function BatchAdminActions({ batchId }: { batchId: string }) {
       }
       router.refresh()
     } catch (err) {
-      alert(`Failed to ${label} batch: ${err}`)
+      alert(String(err))
     } finally {
       setLoading(false)
     }
@@ -34,7 +36,7 @@ export function BatchAdminActions({ batchId }: { batchId: string }) {
         disabled={loading}
         className="text-xs text-[#4ade80] hover:text-[#22c55e] uppercase tracking-wide disabled:opacity-50"
       >
-        Confirm
+        {t('confirm')}
       </button>
       <span className="text-[#2a2a2a]">|</span>
       <button
@@ -42,7 +44,7 @@ export function BatchAdminActions({ batchId }: { batchId: string }) {
         disabled={loading}
         className="text-xs text-[#f87171] hover:text-[#ef4444] uppercase tracking-wide disabled:opacity-50"
       >
-        Fail
+        {t('fail')}
       </button>
     </div>
   )

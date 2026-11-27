@@ -2,7 +2,7 @@ import { config } from 'dotenv'
 config({ path: '.env.local' })
 import { drizzle } from 'drizzle-orm/postgres-js'
 import postgres from 'postgres'
-import { products, productVariants, batches, orders } from '../lib/db/schema'
+import { products, productVariants, batches, orders, events } from '../lib/db/schema'
 import { eq, and } from 'drizzle-orm'
 
 const client = postgres(process.env.DATABASE_URL!, { prepare: false })
@@ -278,6 +278,92 @@ async function seedOrders(batchIds: string[]) {
   console.log(`  ✓ ${created} new orders created`)
 }
 
+// ─── Seed events ─────────────────────────────────────────────────────────────
+
+async function seedEvents() {
+  console.log('\nSeeding events...')
+
+  // 2026 season (dates from lookbook). Time set to 09:00 local.
+  const eventDefs = [
+    // Cyclo's — past (Feb–Apr 2026)
+    { date: '2026-02-28T09:00:00', title: 'Kuurne-Brussel-Kuurne',         type: 'cyclo' as const, distances: '85km / 110km / 140km',   isTentative: false },
+    { date: '2026-03-07T09:00:00', title: 'Ename Classic',                 type: 'cyclo' as const, distances: '90km / 120km / 150km',   isTentative: false },
+    { date: '2026-03-14T09:00:00', title: 'Jempi Monseré Heuvelklassieker', type: 'cyclo' as const, distances: '105km / 135km / 155km',  isTentative: false },
+    { date: '2026-03-15T09:00:00', title: 'Danilith Nokere Koers',         type: 'cyclo' as const, distances: '85km / 105km / 135km',   isTentative: false },
+    { date: '2026-03-21T09:00:00', title: 'Dwars door Vlaanderen',         type: 'cyclo' as const, distances: '110km / 145km',          isTentative: false },
+    { date: '2026-03-28T09:00:00', title: 'In Flanders Field',             type: 'cyclo' as const, distances: '150km / 225km',          isTentative: false },
+    { date: '2026-03-29T09:00:00', title: 'E3 Saxo Classic',               type: 'cyclo' as const, distances: '70km / 110km / 150km',   isTentative: false },
+    { date: '2026-04-04T09:00:00', title: 'We Ride Flanders',              type: 'cyclo' as const, distances: '229km',                  isTentative: true  },
+    { date: '2026-04-11T09:00:00', title: 'Coureur Cafe',                  type: 'cyclo' as const, distances: '85km / 120km',           isTentative: true  },
+    { date: '2026-04-25T09:00:00', title: 'Kwaremont Classic',             type: 'cyclo' as const, distances: '70km / 100km / 135km',   isTentative: false },
+    { date: '2026-04-25T10:00:00', title: 'Luik-Bastenaken-Luik',          type: 'cyclo' as const, distances: '253km',                  isTentative: false },
+    // Cyclo's — upcoming (May–Sep 2026)
+    { date: '2026-05-02T09:00:00', title: 'Tour des Collines',             type: 'cyclo' as const, distances: '80km / 125km / 165km',   isTentative: false },
+    { date: '2026-05-23T09:00:00', title: 'La Chouffe Classic',            type: 'cyclo' as const, distances: '100km / 125km / 175km',  isTentative: false },
+    { date: '2026-06-07T09:00:00', title: 'Omer Classic',                  type: 'cyclo' as const, distances: '70km / 130km',           isTentative: false },
+    { date: '2026-08-29T09:00:00', title: 'Mandel Classic',                type: 'cyclo' as const, distances: '95km / 115km / 140km',   isTentative: false },
+    { date: '2026-09-12T09:00:00', title: 'Rodenbach Classic',             type: 'cyclo' as const, distances: '60km / 90km / 120km',    isTentative: false },
+    { date: '2026-09-19T09:00:00', title: 'Cycle Flanders Fields',         type: 'cyclo' as const, distances: '90km / 180km',           isTentative: false },
+    { date: '2026-09-26T09:00:00', title: 'Filou Classic',                 type: 'cyclo' as const, distances: '90km / 125km',           isTentative: false },
+
+    // Extra cyclo's — additional rides through the season
+    { date: '2026-05-09T09:00:00', title: 'Leie Classic',                  type: 'cyclo' as const, distances: '70km / 100km',           isTentative: false },
+    { date: '2026-05-17T09:00:00', title: 'Damme Polders Lus',             type: 'cyclo' as const, distances: '60km / 95km',            isTentative: false },
+    { date: '2026-05-30T09:00:00', title: 'Westhoek Classic',              type: 'cyclo' as const, distances: '75km / 110km',           isTentative: false },
+    { date: '2026-06-21T09:00:00', title: 'Ardennen Klimklassieker',       type: 'cyclo' as const, distances: '120km / 165km',          isTentative: false },
+    { date: '2026-07-04T09:00:00', title: 'Pajottenland Loop',             type: 'cyclo' as const, distances: '80km / 130km',           isTentative: true  },
+    { date: '2026-08-15T09:00:00', title: 'Hoge Venen Classic',            type: 'cyclo' as const, distances: '110km / 175km',          isTentative: true  },
+    { date: '2026-10-03T09:00:00', title: 'Vlaamse Najaarsklassieker',     type: 'cyclo' as const, distances: '90km / 125km',           isTentative: false },
+
+    // Races — bike racing the group rides or follows
+    { date: '2026-04-18T13:00:00', title: 'Brabantse Pijl',                type: 'race'  as const, distances: '205km',                  isTentative: false },
+    { date: '2026-05-31T13:00:00', title: 'Brussels Cycling Classic',      type: 'race'  as const, distances: '200km',                  isTentative: false },
+    { date: '2026-06-13T09:00:00', title: 'Antwerp Port Epic',             type: 'race'  as const, distances: '160km',                  isTentative: false },
+    { date: '2026-08-01T13:00:00', title: 'Heistse Pijl',                  type: 'race'  as const, distances: '195km',                  isTentative: false },
+    { date: '2026-08-22T13:00:00', title: 'Druivenkoers Overijse',         type: 'race'  as const, distances: '195km',                  isTentative: false },
+    { date: '2026-09-05T13:00:00', title: 'GP de Wallonie',                type: 'race'  as const, distances: '210km',                  isTentative: false },
+    { date: '2026-10-04T13:00:00', title: 'Binche-Chimay-Binche',          type: 'race'  as const, distances: '202km',                  isTentative: false },
+
+    // Runs — running events scattered through the year
+    { date: '2026-05-24T10:00:00', title: '20 km door Brussel',            type: 'run'   as const, distances: '20km',                   isTentative: false },
+    { date: '2026-06-07T09:30:00', title: 'Dwars door Brugge',             type: 'run'   as const, distances: '10 mijl',                isTentative: false },
+    { date: '2026-06-28T09:00:00', title: 'Stadsloop Gent',                type: 'run'   as const, distances: '5km / 10km',             isTentative: false },
+    { date: '2026-07-12T10:00:00', title: 'Antwerp 10 Miles',              type: 'run'   as const, distances: '10 mijl / halve marathon', isTentative: false },
+    { date: '2026-09-13T10:00:00', title: 'Halve marathon Kortrijk',       type: 'run'   as const, distances: '21,1km',                 isTentative: false },
+    { date: '2026-10-25T09:00:00', title: 'Brugge Marathon',               type: 'run'   as const, distances: '42,2km',                 isTentative: false },
+    { date: '2026-11-08T09:30:00', title: 'Kuurne Loopt',                  type: 'run'   as const, distances: '7km / 15km',             isTentative: false },
+  ]
+
+  let created = 0
+  let skipped = 0
+
+  for (const def of eventDefs) {
+    const existing = await db
+      .select({ id: events.id })
+      .from(events)
+      .where(and(eq(events.title, def.title), eq(events.date, new Date(def.date))))
+      .limit(1)
+
+    if (existing.length > 0) {
+      skipped++
+      continue
+    }
+
+    await db.insert(events).values({
+      title: def.title,
+      date: new Date(def.date),
+      type: def.type,
+      distances: def.distances,
+      isTentative: def.isTentative,
+    })
+    created++
+    console.log(`  + ${def.date.slice(0, 10)}  ${def.title}`)
+  }
+
+  if (skipped > 0) console.log(`  ↳ ${skipped} events already existed — skipped`)
+  console.log(`  ✓ ${created} new events created`)
+}
+
 // ─── Main ────────────────────────────────────────────────────────────────────
 
 async function seed() {
@@ -285,6 +371,7 @@ async function seed() {
   const variantIds = await seedCatalog()
   const batchIds = await seedBatches(variantIds)
   await seedOrders(batchIds)
+  await seedEvents()
   console.log('\n✓ Seed complete.')
   process.exit(0)
 }

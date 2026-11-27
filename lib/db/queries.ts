@@ -1,7 +1,7 @@
-import { count, sum, inArray, eq, and, lt, desc } from 'drizzle-orm'
+import { count, sum, inArray, eq, and, lt, gte, asc } from 'drizzle-orm'
 import { db } from './index'
-import { products, productVariants, batches, orders } from './schema'
-import type { Batch, OrderStatus } from './schema'
+import { products, productVariants, batches, orders, events } from './schema'
+import type { Batch, OrderStatus, EventType } from './schema'
 
 export async function getProducts() {
   const productsWithVariants = await db.query.products.findMany({
@@ -157,23 +157,30 @@ export async function getOrdersForBatch(
     .orderBy(orders.createdAt)
 }
 
-export async function getAllBatchesWithCounts() {
-  const allBatches = await db.query.batches.findMany({
-    with: {
-      variant: {
-        with: { product: true },
-      },
-    },
-    orderBy: (batches, { desc }) => [desc(batches.createdAt)],
-  })
+export async function getAllBatchesWithCounts({ page = 1, pageSize = 10 } = {}) {
+  const offset = (page - 1) * pageSize
 
-  const batchIds = allBatches.map(b => b.id)
+  const [pageBatches, totalResult] = await Promise.all([
+    db.query.batches.findMany({
+      with: { variant: { with: { product: true } } },
+      orderBy: (batches, { desc }) => [desc(batches.createdAt)],
+      limit: pageSize,
+      offset,
+    }),
+    db.select({ count: count() }).from(batches),
+  ])
+
+  const batchIds = pageBatches.map(b => b.id)
   const counts = await getOrderCountsForBatches(batchIds)
+  const total = totalResult[0]?.count ?? 0
 
-  return allBatches.map(batch => ({
-    ...batch,
-    orderCount: counts[batch.id] ?? 0,
-  }))
+  return {
+    items: pageBatches.map(batch => ({ ...batch, orderCount: counts[batch.id] ?? 0 })),
+    total,
+    page,
+    pageSize,
+    totalPages: Math.max(1, Math.ceil(total / pageSize)),
+  }
 }
 
 export async function getProductsWithVariants() {
@@ -214,17 +221,81 @@ export async function getAdminStats() {
   }
 }
 
-export async function getAllOrdersWithDetails() {
-  return db.query.orders.findMany({
-    with: {
-      batch: {
-        with: {
-          variant: {
-            with: { product: true },
-          },
+export async function getAllEvents() {
+  return db.select().from(events).orderBy(asc(events.date))
+}
+
+export async function getEventById(id: string) {
+  return db.query.events.findFirst({
+    where: (events, { eq }) => eq(events.id, id),
+  })
+}
+
+export async function getEventsForPublic() {
+  return db.select().from(events).orderBy(asc(events.date))
+}
+
+export async function getTodaysEvent() {
+  const start = new Date()
+  start.setHours(0, 0, 0, 0)
+  const end = new Date(start)
+  end.setDate(end.getDate() + 1)
+
+  return db.query.events.findFirst({
+    where: (events, { and, gte, lt }) => and(gte(events.date, start), lt(events.date, end)),
+    orderBy: (events, { asc }) => [asc(events.date)],
+  })
+}
+
+export async function getUpcomingEvents(limit = 5) {
+  return db
+    .select()
+    .from(events)
+    .where(gte(events.date, new Date()))
+    .orderBy(asc(events.date))
+    .limit(limit)
+}
+
+export async function getAllEventsPaged({ page = 1, pageSize = 10 } = {}) {
+  const offset = (page - 1) * pageSize
+  const [items, totalResult] = await Promise.all([
+    db.select().from(events).orderBy(asc(events.date)).limit(pageSize).offset(offset),
+    db.select({ count: count() }).from(events),
+  ])
+  const total = totalResult[0]?.count ?? 0
+  return {
+    items,
+    total,
+    page,
+    pageSize,
+    totalPages: Math.max(1, Math.ceil(total / pageSize)),
+  }
+}
+
+export async function getAllOrdersWithDetails({ page = 1, pageSize = 10 } = {}) {
+  const offset = (page - 1) * pageSize
+
+  const [items, totalResult] = await Promise.all([
+    db.query.orders.findMany({
+      with: {
+        batch: {
+          with: { variant: { with: { product: true } } },
         },
       },
-    },
-    orderBy: (orders, { desc }) => [desc(orders.createdAt)],
-  })
+      orderBy: (orders, { desc }) => [desc(orders.createdAt)],
+      limit: pageSize,
+      offset,
+    }),
+    db.select({ count: count() }).from(orders),
+  ])
+
+  const total = totalResult[0]?.count ?? 0
+
+  return {
+    items,
+    total,
+    page,
+    pageSize,
+    totalPages: Math.max(1, Math.ceil(total / pageSize)),
+  }
 }

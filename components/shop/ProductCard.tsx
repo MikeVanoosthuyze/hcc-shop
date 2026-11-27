@@ -1,6 +1,7 @@
-import Link from 'next/link'
+import { getTranslations } from 'next-intl/server'
 import Image from 'next/image'
 import { formatPrice, isBatchActive, cn } from '@/lib/utils'
+import { Link } from '@/i18n/navigation'
 import type { Product, ProductVariant, Batch } from '@/lib/db/schema'
 
 type BatchWithCount = Batch & { orderCount: number }
@@ -11,7 +12,8 @@ type ProductCardProps = {
   variant: VariantWithBatches
 }
 
-export function ProductCard({ product, variant }: ProductCardProps) {
+export async function ProductCard({ product, variant }: ProductCardProps) {
+  const t = await getTranslations('ProductCard')
   const openBatches = variant.batches.filter(isBatchActive)
   const lowestPrice = openBatches.length > 0
     ? Math.min(...openBatches.map(b => b.price))
@@ -25,7 +27,7 @@ export function ProductCard({ product, variant }: ProductCardProps) {
         'group-hover:border-[#3a3a3a] group-hover:bg-hcc-elevated'
       )}>
 
-        <div className="aspect-[3/4] relative overflow-hidden bg-linear-to-br from-hcc-elevated to-hcc-bg">
+        <div className="aspect-square relative overflow-hidden bg-linear-to-br from-hcc-elevated to-hcc-bg">
           {variant.imageUrls?.[0] ? (
             <Image
               src={variant.imageUrls[0]}
@@ -45,7 +47,7 @@ export function ProductCard({ product, variant }: ProductCardProps) {
           {openBatches.length > 0 && (
             <div className="absolute top-3 right-3">
               <span className="bg-hcc-accent text-hcc-bg text-xs font-bold uppercase tracking-wide px-2.5 py-1 rounded-full">
-                {openBatches.length} {openBatches.length === 1 ? 'size' : 'sizes'} open
+                {t('sizesOpen', { count: openBatches.length })}
               </span>
             </div>
           )}
@@ -58,12 +60,12 @@ export function ProductCard({ product, variant }: ProductCardProps) {
           </p>
           {lowestPrice !== null ? (
             <p className="text-sm text-hcc-muted mt-1.5">
-              From{' '}
+              {t('from')}{' '}
               <span className="font-mono text-hcc-text">{formatPrice(lowestPrice)}</span>
             </p>
           ) : (
             <p className="text-xs text-hcc-border mt-1.5 uppercase tracking-wide">
-              No open batches
+              {t('noBatches')}
             </p>
           )}
         </div>

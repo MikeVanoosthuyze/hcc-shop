@@ -1,19 +1,21 @@
-import Link from 'next/link'
+import { getTranslations } from 'next-intl/server'
 import { isBatchActive, formatPrice, cn } from '@/lib/utils'
 import { BatchProgress } from './BatchProgress'
+import { Link } from '@/i18n/navigation'
 import type { Batch } from '@/lib/db/schema'
 
 type BatchWithCount = Batch & { orderCount: number }
 
 type SizePickerProps = { batches: BatchWithCount[] }
 
-export function SizePicker({ batches }: SizePickerProps) {
+export async function SizePicker({ batches }: SizePickerProps) {
+  const t = await getTranslations('SizePicker')
   const open = batches.filter(isBatchActive)
   const closed = batches.filter(b => !isBatchActive(b))
   const sorted = [...open, ...closed]
 
   if (sorted.length === 0) {
-    return <p className="text-sm text-hcc-muted">No sizes available.</p>
+    return <p className="text-sm text-hcc-muted">{t('noSizes')}</p>
   }
 
   return (
@@ -45,7 +47,7 @@ export function SizePicker({ batches }: SizePickerProps) {
                   href={`/order/new?batchId=${batch.id}`}
                   className="hcc-btn-primary rounded-lg px-4 py-2 text-xs inline-flex items-center"
                 >
-                  Pre-order
+                  {t('preorder')}
                 </Link>
               ) : (
                 <span className={cn(
@@ -54,7 +56,7 @@ export function SizePicker({ batches }: SizePickerProps) {
                     ? 'bg-hcc-confirmed/20 text-hcc-confirmed'
                     : 'bg-hcc-failed/20 text-hcc-failed'
                 )}>
-                  {batch.status === 'confirmed' ? 'Confirmed' : 'Closed'}
+                  {batch.status === 'confirmed' ? t('confirmed') : t('closed')}
                 </span>
               )}
             </div>

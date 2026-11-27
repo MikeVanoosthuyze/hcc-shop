@@ -1,4 +1,4 @@
-import { pgTable, pgEnum, uuid, text, integer, timestamp } from 'drizzle-orm/pg-core'
+import { pgTable, pgEnum, uuid, text, integer, timestamp, boolean } from 'drizzle-orm/pg-core'
 
 export const batchStatusEnum = pgEnum('batch_status', ['open', 'confirmed', 'failed'])
 
@@ -40,6 +40,19 @@ export const batches = pgTable('batches', {
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
 })
 
+export const eventTypeEnum = pgEnum('event_type', ['cyclo', 'race', 'run'])
+
+export const events = pgTable('events', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  title: text('title').notNull(),
+  date: timestamp('date', { withTimezone: true }).notNull(),
+  type: eventTypeEnum('type').notNull().default('cyclo'),
+  distances: text('distances'),
+  description: text('description'),
+  isTentative: boolean('is_tentative').notNull().default(false),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+})
+
 export const orders = pgTable('orders', {
   id: uuid('id').primaryKey().defaultRandom(),
   batchId: uuid('batch_id')
@@ -67,13 +80,19 @@ export type Order = typeof orders.$inferSelect
 export type NewOrder = typeof orders.$inferInsert
 export type OrderStatus = typeof orderStatusEnum.enumValues[number]
 
+export type Event = typeof events.$inferSelect
+export type NewEvent = typeof events.$inferInsert
+export type EventType = typeof eventTypeEnum.enumValues[number]
+
 export const schema = {
   products,
   productVariants,
   batches,
   orders,
+  events,
   batchStatusEnum,
   orderStatusEnum,
+  eventTypeEnum,
 }
 
 export const ALLOWED_SIZES = [
