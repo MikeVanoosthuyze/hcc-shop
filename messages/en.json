@@ -315,5 +315,10 @@
     "title": "Page not found",
     "description": "The page you're looking for doesn't exist.",
     "back": "← Back to shop"
+  },
+  "Notices": {
+    "confirmFailed": "We couldn't confirm your order. If an amount was reserved on your card anyway, please contact us and we'll sort it out.",
+    "batchClosed": "This batch closed while you were paying. Your authorization has been released and you won't be charged.",
+    "paymentFailed": "Your payment wasn't authorized. You haven't been charged — feel free to try again."
   }
 }

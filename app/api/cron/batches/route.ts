@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { timingSafeEqual } from 'crypto'
-import { processExpiredBatches } from '@/lib/actions/batches'
+import { processExpiredBatches } from '@/lib/domain/batches'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'

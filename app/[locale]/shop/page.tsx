@@ -1,6 +1,8 @@
+import { Suspense } from 'react'
 import { getTranslations } from 'next-intl/server'
 import { getProducts } from '@/lib/db/queries'
 import { ProductCard } from '@/components/shop/ProductCard'
+import { ErrorNotice } from '@/components/shop/ErrorNotice'
 import { isBatchActive } from '@/lib/utils'
 
 export const revalidate = 60
@@ -22,6 +24,10 @@ export default async function ShopPage() {
       {/* Gradient at viewport bottom — masks peeking second row, hints at more content */}
       <div className="fixed bottom-0 inset-x-0 h-28 bg-linear-to-t from-hcc-bg to-transparent pointer-events-none z-10" />
       <div className="max-w-6xl mx-auto px-4 md:px-8 py-12">
+
+        <Suspense fallback={null}>
+          <ErrorNotice />
+        </Suspense>
 
         <div className="mb-12 border-b border-hcc-border pb-8">
           <p className="hcc-label mb-3">{t('collection')}</p>

@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 import { CheckCircle, Clock, XCircle, AlertCircle } from 'lucide-react'
-import { getOrderWithDetails } from '@/lib/actions/orders'
+import { getOrderWithDetails } from '@/lib/domain/orders'
 import { BatchProgress } from '@/components/shop/BatchProgress'
 import { formatPrice } from '@/lib/utils'
 import type { OrderStatus } from '@/lib/db/schema'

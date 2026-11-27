@@ -1,13 +1,18 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { timingSafeEqual } from 'crypto'
+import {
+  ADMIN_SESSION_COOKIE,
+  ADMIN_SESSION_MAX_AGE,
+  createAdminSessionToken,
+} from '@/lib/admin-session'
 
 export async function POST(request: NextRequest) {
-  const body = await request.json()
-  const { password } = body as { password?: string }
+  const body = await request.json().catch(() => null)
+  const password = (body as { password?: unknown } | null)?.password
 
   const expected = process.env.ADMIN_PASSWORD
 
-  if (!password || !expected) {
+  if (typeof password !== 'string' || !password || !expected) {
     return NextResponse.json({ error: 'Invalid credentials' }, { status: 401 })
   }
 
@@ -26,13 +31,15 @@ export async function POST(request: NextRequest) {
   }
 
   const response = NextResponse.redirect(new URL('/admin', request.url))
-  response.cookies.set('admin_token', expected, {
+  response.cookies.set(ADMIN_SESSION_COOKIE, createAdminSessionToken(), {
     httpOnly: true,
     sameSite: 'strict',
     secure: process.env.NODE_ENV === 'production',
-    maxAge: 60 * 60 * 24 * 7,
+    maxAge: ADMIN_SESSION_MAX_AGE,
     path: '/',
   })
+  // Legacy cookie that held the plain password — make sure it is gone.
+  response.cookies.delete('admin_token')
 
   return response
 }

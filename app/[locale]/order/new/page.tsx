@@ -1,10 +1,12 @@
 import { notFound } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 import { getBatchById } from '@/lib/db/queries'
-import { initializeOrder } from '@/lib/actions/orders'
+import { Suspense } from 'react'
+import { initializeOrder } from '@/lib/domain/orders'
 import { isBatchActive, formatPrice } from '@/lib/utils'
 import { StripeProvider } from '@/components/shop/StripeProvider'
 import { OrderForm } from '@/components/shop/OrderForm'
+import { ErrorNotice } from '@/components/shop/ErrorNotice'
 
 type Props = {
   searchParams: Promise<{ batchId?: string }>
@@ -25,6 +27,10 @@ export default async function OrderNewPage({ searchParams }: Props) {
   return (
     <main className="min-h-screen bg-hcc-bg py-12 px-4">
       <div className="max-w-5xl mx-auto">
+
+        <Suspense fallback={null}>
+          <ErrorNotice />
+        </Suspense>
 
         <div className="mb-8">
           <p className="hcc-label mb-1">{t('preorder')}</p>

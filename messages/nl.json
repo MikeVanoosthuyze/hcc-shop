@@ -315,5 +315,10 @@
     "title": "Pagina niet gevonden",
     "description": "De pagina die je zoekt bestaat niet.",
     "back": "← Terug naar winkel"
+  },
+  "Notices": {
+    "confirmFailed": "We konden je bestelling niet bevestigen. Werd er toch een bedrag op je kaart gereserveerd? Neem dan contact met ons op, dan zoeken we het uit.",
+    "batchClosed": "Deze batch sloot terwijl je aan het betalen was. Je reservatie is vrijgegeven, er wordt niets aangerekend.",
+    "paymentFailed": "Je betaling werd niet geautoriseerd. Er is niets aangerekend — probeer het gerust opnieuw."
   }
 }
