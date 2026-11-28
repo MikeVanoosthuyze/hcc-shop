@@ -253,7 +253,8 @@
       "confirmPrompt": "Weet je zeker dat je deze batch wilt bevestigen?",
       "failPrompt": "Weet je zeker dat je deze batch wilt laten mislukken?",
       "confirm": "Bevestigen",
-      "fail": "Mislukken"
+      "fail": "Mislukken",
+      "partialFailure": "{count, plural, one {# betaling kon} other {# betalingen konden}} niet verwerkt worden. Dit wordt elk uur automatisch opnieuw geprobeerd — details in de logs."
     },
     "pagination": {
       "previous": "Vorige",
@@ -319,6 +320,8 @@
   "Notices": {
     "confirmFailed": "We konden je bestelling niet bevestigen. Werd er toch een bedrag op je kaart gereserveerd? Neem dan contact met ons op, dan zoeken we het uit.",
     "batchClosed": "Deze batch sloot terwijl je aan het betalen was. Je reservatie is vrijgegeven, er wordt niets aangerekend.",
-    "paymentFailed": "Je betaling werd niet geautoriseerd. Er is niets aangerekend — probeer het gerust opnieuw."
+    "paymentFailed": "Je betaling werd niet geautoriseerd. Er is niets aangerekend — probeer het gerust opnieuw.",
+    "checkoutBatchClosed": "Deze batch is intussen gesloten, je kan er niet meer voor bestellen. Er is niets aangerekend.",
+    "checkoutFailed": "Er ging iets mis bij het voorbereiden van je betaling. Er is niets aangerekend — probeer het opnieuw."
   }
 }

@@ -69,7 +69,7 @@ export default async function OrderNewPage({ searchParams }: Props) {
 
           <div>
             <StripeProvider clientSecret={clientSecret}>
-              <OrderForm batch={batch} batchId={batchId} />
+              <OrderForm batch={batch} batchId={batchId} clientSecret={clientSecret} />
             </StripeProvider>
           </div>
 

@@ -30,12 +30,15 @@ export async function GET(request: NextRequest) {
   try {
     const result = await processExpiredBatches()
 
-    console.log(`[cron] Processed expired batches:`, result)
+    if (result.errors > 0) {
+      console.error(`[cron] Processed batches with errors (retried next run):`, result)
+    } else {
+      console.log(`[cron] Processed batches:`, result)
+    }
 
     return NextResponse.json({
-      ok: true,
-      confirmed: result.confirmed,
-      failed: result.failed,
+      ok: result.errors === 0,
+      ...result,
       timestamp: new Date().toISOString(),
     })
   } catch (error) {

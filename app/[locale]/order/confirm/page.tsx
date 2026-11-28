@@ -5,31 +5,24 @@ import { confirmOrder } from '@/lib/domain/orders'
 type Props = {
   searchParams: Promise<{
     payment_intent?: string
-    customerName?: string
-    customerEmail?: string
     batchId?: string
   }>
 }
 
+// Stripe redirects here after the card was authorized (or not). The Stripe
+// webhook saves the order too, so this page mostly finds it already there.
 export default async function OrderConfirmPage({ searchParams }: Props) {
-  const params = await searchParams
+  const { payment_intent: paymentIntentId, batchId } = await searchParams
   const locale = await getLocale()
   const pfx = locale === 'nl' ? '' : `/${locale}`
 
-  const {
-    payment_intent: paymentIntentId,
-    customerName,
-    customerEmail,
-    batchId,
-  } = params
-
-  // Only used to send the customer back to the right order form. The batch
-  // that is actually charged comes from the PaymentIntent (see confirmOrder).
+  // Only used to send the customer back to the right order form. Everything
+  // about the order itself comes from the PaymentIntent (see confirmOrder).
   const retryUrl = batchId
     ? `${pfx}/order/new?batchId=${encodeURIComponent(batchId)}&error=payment_failed`
     : `${pfx}/shop?error=payment_failed`
 
-  if (!paymentIntentId || !customerName || !customerEmail) {
+  if (!paymentIntentId) {
     redirect(retryUrl)
   }
 
@@ -37,7 +30,7 @@ export default async function OrderConfirmPage({ searchParams }: Props) {
   // otherwise the catch swallows the success redirect.
   let destination: string
   try {
-    const result = await confirmOrder({ paymentIntentId, customerName, customerEmail })
+    const result = await confirmOrder(paymentIntentId)
 
     switch (result.status) {
       case 'ok':

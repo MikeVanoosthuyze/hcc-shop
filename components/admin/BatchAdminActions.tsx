@@ -16,10 +16,11 @@ export function BatchAdminActions({ batchId }: { batchId: string }) {
 
     setLoading(true)
     try {
-      if (action === 'confirm') {
-        await confirmBatch(batchId)
-      } else {
-        await failBatch(batchId)
+      const result = action === 'confirm'
+        ? await confirmBatch(batchId)
+        : await failBatch(batchId)
+      if (result.errors > 0) {
+        alert(t('partialFailure', { count: result.errors }))
       }
       router.refresh()
     } catch (err) {

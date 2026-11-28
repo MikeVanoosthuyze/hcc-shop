@@ -136,6 +136,25 @@ export async function getOpenExpiredBatches(): Promise<Batch[]> {
     .where(and(eq(batches.status, 'open'), lt(batches.deadline, new Date())))
 }
 
+/**
+ * Batches that are already decided (confirmed/failed) but still have orders
+ * in 'authorized': a capture/cancel failed earlier, or an order was saved
+ * just as the batch closed. The cron retries these.
+ */
+export async function getUnsettledBatchIds(): Promise<string[]> {
+  const rows = await db
+    .selectDistinct({ id: batches.id })
+    .from(batches)
+    .innerJoin(orders, eq(orders.batchId, batches.id))
+    .where(
+      and(
+        inArray(batches.status, ['confirmed', 'failed']),
+        eq(orders.status, 'authorized')
+      )
+    )
+  return rows.map(r => r.id)
+}
+
 export async function getOrdersForBatch(
   batchId: string,
   statusFilter?: OrderStatus | OrderStatus[]

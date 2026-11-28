@@ -4,6 +4,7 @@ import { db } from '@/lib/db'
 import { orders } from '@/lib/db/schema'
 import { eq } from 'drizzle-orm'
 import type Stripe from 'stripe'
+import { confirmOrder } from '@/lib/domain/orders'
 
 export const runtime = 'nodejs'
 
@@ -32,9 +33,10 @@ export async function POST(request: NextRequest) {
     await handleStripeEvent(event)
   } catch (err) {
     console.error(`Error handling webhook event ${event.type}:`, err)
-    // Return 200 anyway — Stripe retries on non-200 responses, which could
-    // cause infinite loops if our handler has a consistent bug
-    return NextResponse.json({ error: 'Handler error' }, { status: 200 })
+    // Non-200 makes Stripe retry (with backoff, for up to 3 days) and flags
+    // the endpoint in the dashboard. Safe because every handler is idempotent,
+    // and needed so a transient DB error never loses an order.
+    return NextResponse.json({ error: 'Handler error' }, { status: 500 })
   }
 
   return NextResponse.json({ received: true })
@@ -42,6 +44,19 @@ export async function POST(request: NextRequest) {
 
 async function handleStripeEvent(event: Stripe.Event): Promise<void> {
   switch (event.type) {
+    // The card was authorized: save the order, even if the customer never
+    // makes it back to /order/confirm (closed tab, lost connection, ...)
+    case 'payment_intent.amount_capturable_updated': {
+      const pi = event.data.object as Stripe.PaymentIntent
+      if (!pi.metadata?.batchId) {
+        console.log(`PaymentIntent ${pi.id} was not created by the shop — skipping`)
+        break
+      }
+      const result = await confirmOrder(pi.id)
+      console.log(`Webhook confirmOrder for ${pi.id}: ${result.status}`)
+      break
+    }
+
     case 'payment_intent.payment_failed': {
       const pi = event.data.object as Stripe.PaymentIntent
       await updateOrderByPaymentIntent(pi.id, 'failed')

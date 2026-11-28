@@ -253,7 +253,8 @@
       "confirmPrompt": "Are you sure you want to confirm this batch?",
       "failPrompt": "Are you sure you want to fail this batch?",
       "confirm": "Confirm",
-      "fail": "Fail"
+      "fail": "Fail",
+      "partialFailure": "{count, plural, one {# payment} other {# payments}} could not be processed. This is retried automatically every hour — see the logs for details."
     },
     "pagination": {
       "previous": "Previous",
@@ -319,6 +320,8 @@
   "Notices": {
     "confirmFailed": "We couldn't confirm your order. If an amount was reserved on your card anyway, please contact us and we'll sort it out.",
     "batchClosed": "This batch closed while you were paying. Your authorization has been released and you won't be charged.",
-    "paymentFailed": "Your payment wasn't authorized. You haven't been charged — feel free to try again."
+    "paymentFailed": "Your payment wasn't authorized. You haven't been charged — feel free to try again.",
+    "checkoutBatchClosed": "This batch has closed in the meantime, so it no longer takes orders. You haven't been charged.",
+    "checkoutFailed": "Something went wrong while preparing your payment. You haven't been charged — please try again."
   }
 }

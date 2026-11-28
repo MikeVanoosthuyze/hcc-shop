@@ -1,7 +1,20 @@
-// Order domain logic, used by server components only. Deliberately NOT a
-// 'use server' module: every export of such a file becomes a public POST
-// endpoint (getOrderWithDetails would leak customer data by order ID).
+// Order domain logic. Deliberately NOT a 'use server' module: every export of
+// such a file becomes a public POST endpoint (getOrderWithDetails would leak
+// customer data by order ID). The one customer-facing action lives in
+// lib/actions/checkout.ts.
+//
+// Checkout flow:
+// 1. initializeOrder      — page load: PaymentIntent (manual capture) with the
+//                           batch in its metadata
+// 2. saveCustomerDetails  — on submit, before the card is authorized: name and
+//                           email are stored on the PaymentIntent
+// 3. confirmOrder         — after authorization, from the Stripe webhook
+//                           (payment_intent.amount_capturable_updated) AND from
+//                           the /order/confirm redirect, whichever comes first.
+//                           Everything it needs is on the PaymentIntent, so an
+//                           order is saved even if the customer closes the tab.
 
+import { timingSafeEqual } from 'node:crypto'
 import { stripe } from '@/lib/stripe'
 import { db } from '@/lib/db'
 import { orders } from '@/lib/db/schema'
@@ -55,10 +68,74 @@ export async function initializeOrder(
   }
 }
 
-type ConfirmOrderInput = {
-  paymentIntentId: string
-  customerName: string
-  customerEmail: string
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+/** Normalizes and validates customer input; throws on invalid values. */
+export function validateCustomerDetails(name: unknown, email: unknown) {
+  const customerName = typeof name === 'string' ? name.trim() : ''
+  const customerEmail = typeof email === 'string' ? email.trim().toLowerCase() : ''
+
+  if (customerName.length === 0 || customerName.length > 100) {
+    throw new Error('Invalid customer name')
+  }
+  if (customerEmail.length > 254 || !EMAIL.test(customerEmail)) {
+    throw new Error('Invalid customer email')
+  }
+
+  return { customerName, customerEmail }
+}
+
+// PaymentIntent states before the card is authorized
+const NOT_YET_AUTHORIZED = new Set(['requires_payment_method', 'requires_confirmation', 'requires_action'])
+
+function sameSecret(a: string, b: string): boolean {
+  const bufA = Buffer.from(a)
+  const bufB = Buffer.from(b)
+  return bufA.length === bufB.length && timingSafeEqual(bufA, bufB)
+}
+
+/**
+ * Stores the customer's name and email on the PaymentIntent, right before
+ * the browser authorizes the card. Called from a public Server Action, so the
+ * caller must prove it holds the PaymentIntent's client secret.
+ */
+export async function saveCustomerDetails(input: {
+  clientSecret: unknown
+  customerName: unknown
+  customerEmail: unknown
+}): Promise<'ok' | 'batch_closed'> {
+  const { customerName, customerEmail } = validateCustomerDetails(
+    input.customerName,
+    input.customerEmail
+  )
+
+  const clientSecret = typeof input.clientSecret === 'string' ? input.clientSecret : ''
+  const paymentIntentId = clientSecret.split('_secret_')[0]
+  if (!/^pi_[A-Za-z0-9]+$/.test(paymentIntentId)) {
+    throw new Error('Invalid client secret')
+  }
+
+  const paymentIntent = await stripe.paymentIntents.retrieve(paymentIntentId)
+
+  if (!paymentIntent.client_secret || !sameSecret(paymentIntent.client_secret, clientSecret)) {
+    throw new Error('Invalid client secret')
+  }
+  if (!NOT_YET_AUTHORIZED.has(paymentIntent.status)) {
+    throw new Error(`PaymentIntent ${paymentIntent.id} is already ${paymentIntent.status}`)
+  }
+
+  // Tell the customer before their card is touched
+  const batch = paymentIntent.metadata.batchId
+    ? await getBatchById(paymentIntent.metadata.batchId)
+    : undefined
+  if (!batch) throw new Error(`No batch found for PaymentIntent ${paymentIntent.id}`)
+  if (!isBatchActive(batch)) return 'batch_closed'
+
+  await stripe.paymentIntents.update(paymentIntent.id, {
+    metadata: { customerName, customerEmail },
+  })
+
+  return 'ok'
 }
 
 export type ConfirmOrderResult =
@@ -72,30 +149,16 @@ export type ConfirmOrderResult =
   // The batch closed while the customer was paying — the hold was released
   | { status: 'batch_closed' }
 
-const PAYMENT_INTENT_ID = /^pi_[A-Za-z0-9_]+$/
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-
 /**
- * Persists an order after Stripe redirected back to /order/confirm.
+ * Saves the order for an authorized PaymentIntent. Idempotent: the webhook
+ * and the /order/confirm redirect both call it, possibly at the same time.
  *
- * Everything in that URL is user-controlled. The PaymentIntent (fetched from
- * Stripe) is the source of truth for which batch was paid for and how much.
+ * The PaymentIntent (fetched from Stripe) is the only source of truth for the
+ * batch, the amount and the customer — never the redirect URL.
  */
-export async function confirmOrder(
-  input: ConfirmOrderInput
-): Promise<ConfirmOrderResult> {
-  const paymentIntentId = input.paymentIntentId.trim()
-  const customerName = input.customerName.trim()
-  const customerEmail = input.customerEmail.trim().toLowerCase()
-
-  if (!PAYMENT_INTENT_ID.test(paymentIntentId)) {
+export async function confirmOrder(paymentIntentId: string): Promise<ConfirmOrderResult> {
+  if (!/^pi_[A-Za-z0-9]+$/.test(paymentIntentId)) {
     throw new Error('Invalid PaymentIntent ID')
-  }
-  if (customerName.length === 0 || customerName.length > 100) {
-    throw new Error('Invalid customer name')
-  }
-  if (customerEmail.length > 254 || !EMAIL.test(customerEmail)) {
-    throw new Error('Invalid customer email')
   }
 
   // Idempotency first: reloading the confirm page must keep working, also
@@ -108,19 +171,23 @@ export async function confirmOrder(
 
   const paymentIntent = await stripe.paymentIntents.retrieve(paymentIntentId)
 
-  if (paymentIntent.status !== 'requires_capture') {
-    return { status: 'not_authorized' }
-  }
-
-  // The batch comes from the metadata we set in initializeOrder — never from
-  // the URL. Otherwise a cheap authorization could be attached to an
-  // expensive batch, and only the cheap amount would ever be captured.
+  // The batch comes from the metadata we set in initializeOrder. Otherwise a
+  // cheap authorization could be attached to an expensive batch, and only
+  // the cheap amount would ever be captured.
   const batch = paymentIntent.metadata.batchId
     ? await getBatchById(paymentIntent.metadata.batchId)
     : undefined
 
   if (!batch) {
     throw new Error(`No batch found for PaymentIntent ${paymentIntent.id}`)
+  }
+
+  if (paymentIntent.status !== 'requires_capture') {
+    // Released by an earlier call (e.g. the webhook) because the batch closed
+    if (paymentIntent.status === 'canceled' && !isBatchActive(batch)) {
+      return { status: 'batch_closed' }
+    }
+    return { status: 'not_authorized' }
   }
 
   if (paymentIntent.amount !== batch.price || paymentIntent.currency !== 'eur') {
@@ -131,9 +198,24 @@ export async function confirmOrder(
     )
   }
 
+  let customer: { customerName: string; customerEmail: string }
+  try {
+    customer = validateCustomerDetails(
+      paymentIntent.metadata.customerName,
+      paymentIntent.metadata.customerEmail
+    )
+  } catch {
+    // Without a name and email the order cannot be fulfilled. Release the
+    // hold rather than keep money blocked for an order nobody can trace.
+    await stripe.paymentIntents.cancel(paymentIntent.id)
+    throw new Error(
+      `PaymentIntent ${paymentIntent.id} has no valid customer details — authorization released`
+    )
+  }
+
   // The batch may have closed while the customer was paying (deadline passed
-  // or minimum reached by someone else). An order saved now would never be
-  // captured or released, so release the hold instead.
+  // or minimum reached by someone else). An order saved now would only be
+  // settled by the cron, so release the hold instead.
   if (!isBatchActive(batch)) {
     await stripe.paymentIntents.cancel(paymentIntent.id)
     return { status: 'batch_closed' }
@@ -143,13 +225,13 @@ export async function confirmOrder(
     .insert(orders)
     .values({
       batchId: batch.id,
-      customerName,
-      customerEmail,
+      customerName: customer.customerName,
+      customerEmail: customer.customerEmail,
       amount: paymentIntent.amount,
       stripePaymentIntentId: paymentIntent.id,
       status: 'authorized',
     })
-    // A double submit / concurrent reload may have inserted it already
+    // The webhook and the redirect can race to insert the same order
     .onConflictDoNothing({ target: orders.stripePaymentIntentId })
     .returning()
 

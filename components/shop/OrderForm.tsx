@@ -1,23 +1,26 @@
 'use client'
 
 import { useState } from 'react'
-import { useLocale } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { useStripe, useElements, PaymentElement } from '@stripe/react-stripe-js'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import type { Batch, ProductVariant, Product } from '@/lib/db/schema'
 import { formatPrice } from '@/lib/utils'
+import { saveCheckoutDetails } from '@/lib/actions/checkout'
 
 type OrderFormProps = {
   batch: Batch & {
     variant: ProductVariant & { product: Product }
   }
   batchId: string
+  clientSecret: string
 }
 
-export function OrderForm({ batch, batchId }: OrderFormProps) {
+export function OrderForm({ batch, batchId, clientSecret }: OrderFormProps) {
   const locale = useLocale()
+  const tNotices = useTranslations('Notices')
   const stripe = useStripe()
   const elements = useElements()
 
@@ -33,14 +36,28 @@ export function OrderForm({ batch, batchId }: OrderFormProps) {
     setError(null)
     setLoading(true)
 
-    const params = new URLSearchParams({
-      customerName,
-      customerEmail,
-      batchId,
-    })
+    // Validate the payment fields first: Stripe requires elements.submit()
+    // before any other async work (wallets like Apple Pay depend on it).
+    const { error: submitError } = await elements.submit()
+    if (submitError) {
+      setError(submitError.message ?? tNotices('paymentFailed'))
+      setLoading(false)
+      return
+    }
 
+    // Store name + email on the PaymentIntent before the card is authorized,
+    // so the order can be saved even if the customer never returns here.
+    const saved = await saveCheckoutDetails({ clientSecret, customerName, customerEmail })
+    if (saved !== 'ok') {
+      setError(saved === 'batch_closed' ? tNotices('checkoutBatchClosed') : tNotices('checkoutFailed'))
+      setLoading(false)
+      return
+    }
+
+    // No personal data in the URL. batchId only serves the "try again" link;
+    // the order itself is built from the PaymentIntent.
     const localePrefix = locale === 'nl' ? '' : `/${locale}`
-    const returnUrl = `${window.location.origin}${localePrefix}/order/confirm?${params.toString()}`
+    const returnUrl = `${window.location.origin}${localePrefix}/order/confirm?batchId=${encodeURIComponent(batchId)}`
 
     const { error: stripeError } = await stripe.confirmPayment({
       elements,
@@ -51,7 +68,7 @@ export function OrderForm({ batch, batchId }: OrderFormProps) {
 
     // If we reach here, Stripe did not redirect — there was an error
     if (stripeError) {
-      setError(stripeError.message ?? 'Payment failed. Please try again.')
+      setError(stripeError.message ?? tNotices('paymentFailed'))
     }
 
     setLoading(false)

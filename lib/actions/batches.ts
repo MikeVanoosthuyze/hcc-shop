@@ -5,17 +5,17 @@
 
 import { requireAdmin } from '@/lib/admin-auth'
 import * as batchDomain from '@/lib/domain/batches'
-import type { CreateBatchInput } from '@/lib/domain/batches'
+import type { CreateBatchInput, SettleResult } from '@/lib/domain/batches'
 import type { Batch } from '@/lib/db/schema'
 
-export async function confirmBatch(batchId: string): Promise<void> {
+export async function confirmBatch(batchId: string): Promise<SettleResult> {
   await requireAdmin()
-  await batchDomain.confirmBatch(batchId)
+  return batchDomain.confirmBatch(batchId)
 }
 
-export async function failBatch(batchId: string): Promise<void> {
+export async function failBatch(batchId: string): Promise<SettleResult> {
   await requireAdmin()
-  await batchDomain.failBatch(batchId)
+  return batchDomain.failBatch(batchId)
 }
 
 export async function createBatch(input: CreateBatchInput): Promise<Batch> {
