@@ -38,9 +38,11 @@ jobs:
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
           APP_URL: ${{ vars.APP_URL }}
         run: |
+          # Not set up yet (before the Azure setup): skip instead of failing
+          # every hour and sending an email each time.
           if [ -z "$CRON_SECRET" ] || [ -z "$APP_URL" ]; then
-            echo "::error::Set the CRON_SECRET secret and the APP_URL variable (see the top of this file)"
-            exit 1
+            echo "::warning::Skipped: set the CRON_SECRET secret and the APP_URL variable (see docs/DEPLOY-AZURE.md, step 7)"
+            exit 0
           fi
 
           response=$(curl --fail-with-body --silent --show-error --max-time 120 \
