@@ -10,8 +10,10 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
       {
+        // Public Supabase Storage buckets: site photos and product images
         protocol: 'https',
         hostname: '*.supabase.co',
+        pathname: '/storage/v1/object/public/**',
       },
     ],
   },

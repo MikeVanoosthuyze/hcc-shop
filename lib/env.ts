@@ -13,6 +13,14 @@ for (const key of required) {
   }
 }
 
+// Site photos are not in git, so a Vercel deployment has no /photos folder:
+// it must point at the Supabase bucket (see scripts/photos.ts).
+if (process.env.VERCEL && !process.env.NEXT_PUBLIC_PHOTOS_BASE_URL) {
+  throw new Error(
+    'Missing required environment variable: NEXT_PUBLIC_PHOTOS_BASE_URL (run `pnpm photos:upload` for the value)'
+  )
+}
+
 export const env = {
   DATABASE_URL: process.env.DATABASE_URL!,
   STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY!,

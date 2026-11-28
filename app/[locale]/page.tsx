@@ -5,6 +5,7 @@ import { Link } from "@/i18n/navigation";
 import LocationMap from "@/components/shop/LocationMap";
 import { PhotoMarquee } from "@/components/shop/PhotoMarquee";
 import { SectionIndicator } from "@/components/shop/SectionIndicator";
+import { photoUrl } from "@/lib/photos";
 
 const MEETING_LAT = 50.8482985;
 const MEETING_LNG = 3.289545;
@@ -80,7 +81,7 @@ export default async function LandingPage() {
       {/* ─── HERO ─────────────────────────────────────────────────────── */}
       <section id="hero" className="relative overflow-hidden border-b border-hcc-border min-h-[calc(100vh-3.5rem)] flex flex-col">
         <Image
-          src="/images/landing/hero2.jpg"
+          src={photoUrl("landing/hero2.jpg")}
           alt=""
           fill
           priority
@@ -178,7 +179,7 @@ export default async function LandingPage() {
           {/* Photo — bleeds to right edge of viewport */}
           <div className="relative min-h-100 md:min-h-full bg-hcc-elevated order-1 md:order-2 border-b md:border-b-0 md:border-l border-hcc-border">
             <Image
-              src="/images/landing/about.jpg"
+              src={photoUrl("landing/about.jpg")}
               alt=""
               fill
               sizes="(min-width: 768px) 50vw, 100vw"
@@ -194,7 +195,7 @@ export default async function LandingPage() {
           {/* Photo — bleeds to left edge of viewport */}
           <div className="relative min-h-100 md:min-h-full bg-hcc-elevated border-b md:border-b-0 md:border-r border-hcc-border">
             <Image
-              src="/images/landing/meeting-point.jpg"
+              src={photoUrl("landing/meeting-point.jpg")}
               alt=""
               fill
               sizes="(min-width: 768px) 50vw, 100vw"
@@ -391,7 +392,7 @@ export default async function LandingPage() {
       {/* ─── CLOSING ──────────────────────────────────────────────────── */}
       <section id="closing" className="relative overflow-hidden">
         <Image
-          src="/images/landing/closing.jpg"
+          src={photoUrl("landing/closing.jpg")}
           alt=""
           fill
           sizes="100vw"

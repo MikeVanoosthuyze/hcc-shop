@@ -31,6 +31,8 @@ export function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     '/admin/:path*',
-    '/((?!_next/static|_next/image|favicon.ico|images).*)',
+    // Static folders in public/ must bypass next-intl, or it rewrites them
+    // to /nl/... and returns a 404 page instead of the file
+    '/((?!_next/static|_next/image|favicon.ico|images|photos).*)',
   ],
 }
