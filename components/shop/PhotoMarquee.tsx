@@ -1,4 +1,4 @@
-import { getAllPhotos, type Photo } from '@/lib/photos'
+import { getMarqueePhotos } from '@/lib/photos'
 import { PhotoMarqueeTrack } from './PhotoMarqueeTrack'
 
 type Props = {
@@ -13,16 +13,12 @@ type Props = {
 }
 
 export function PhotoMarquee({ limit = 14, height = 220, dual = false, id }: Props) {
-  const all = getAllPhotos()
+  // The photos and their order are chosen in lib/photo-selection.ts
+  const all = getMarqueePhotos()
   if (all.length === 0) return null
 
-  // Sample evenly across the full set
   const totalNeeded = dual ? limit * 2 : limit
-  const step = Math.max(1, Math.floor(all.length / totalNeeded))
-  const sample: Photo[] = []
-  for (let i = 0; i < all.length && sample.length < totalNeeded; i += step) {
-    sample.push(all[i])
-  }
+  const sample = all.slice(0, totalNeeded)
 
   const rowHeight = dual ? Math.round(height * 0.75) : height
 

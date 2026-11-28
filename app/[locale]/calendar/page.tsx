@@ -4,7 +4,7 @@ import { CalendarDays, AlertCircle, LayoutGrid, List } from 'lucide-react'
 import { getEventsForPublic } from '@/lib/db/queries'
 import { Link } from '@/i18n/navigation'
 import { cn } from '@/lib/utils'
-import { photoUrl } from '@/lib/photos'
+import { photoUrl, SITE_PHOTOS } from '@/lib/photos'
 import type { Event } from '@/lib/db/schema'
 
 export const dynamic = 'force-dynamic'
@@ -53,7 +53,7 @@ export default async function CalendarPage({ searchParams }: Props) {
       {/* ─── HERO ───────────────────────────────────────────── */}
       <section className="relative overflow-hidden border-b border-hcc-border min-h-[max(55vh,calc(100svh-3.5rem-22rem))] flex flex-col">
         <Image
-          src={photoUrl('calendar/hero.jpg')}
+          src={photoUrl(SITE_PHOTOS.calendarHero)}
           alt=""
           fill
           priority

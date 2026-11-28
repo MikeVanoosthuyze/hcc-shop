@@ -1,17 +1,13 @@
-// Site photos are not in git. `pnpm photos:build` (scripts/photos.ts) resizes
-// the originals into public/photos and writes the manifest imported below;
-// `pnpm photos:upload` puts the same files in Supabase Storage for production.
+// Site photos are not in git. Which photos the site uses is defined in
+// lib/photo-selection.ts; `pnpm photos:build` (scripts/photos.ts) resizes
+// those into public/photos and writes the manifest imported below, and
+// `pnpm photos:upload` mirrors them to Supabase Storage for production.
 // Reading a manifest instead of the filesystem keeps photos out of the server
 // bundle (and works on Vercel, where public/ is not on the function's disk).
 import manifest from './photos.manifest.json'
+import { MARQUEE_PHOTOS } from './photo-selection'
 
-// Photos that already have a "role" elsewhere on the site — exclude from the moments pool
-const RESERVED_FILES = new Set([
-  'hero.jpg',
-  'about.jpg',
-  'meeting-point.jpg',
-  'closing.jpg',
-])
+export { SITE_PHOTOS } from './photo-selection'
 
 export type Photo = {
   src: string
@@ -23,21 +19,25 @@ export type Photo = {
 // '/photos' locally; the Supabase bucket URL in production
 const PHOTOS_BASE_URL = (process.env.NEXT_PUBLIC_PHOTOS_BASE_URL ?? '/photos').replace(/\/$/, '')
 
-/** URL of a site photo by its manifest path, e.g. photoUrl('landing/hero2.jpg') */
+const byPath = new Map(manifest.map(entry => [entry.path, entry]))
+
+/** URL of a site photo, e.g. photoUrl(SITE_PHOTOS.landingHero) */
 export function photoUrl(path: string): string {
   return `${PHOTOS_BASE_URL}/${path}`
 }
 
-// The manifest is sorted by filename, so the selection stays stable
-const momentsPool: Photo[] = manifest
-  .map(entry => ({
-    src: photoUrl(entry.path),
-    filename: entry.path.slice(entry.path.lastIndexOf('/') + 1),
-    width: entry.width,
-    height: entry.height,
-  }))
-  .filter(photo => !RESERVED_FILES.has(photo.filename))
-
-export function getAllPhotos(): Photo[] {
-  return momentsPool
+/** The landing page photo strip, in display order */
+export function getMarqueePhotos(): Photo[] {
+  return MARQUEE_PHOTOS.map(path => {
+    const entry = byPath.get(path)
+    if (!entry) {
+      throw new Error(`Photo ${path} is not in lib/photos.manifest.json — run \`pnpm photos:build\``)
+    }
+    return {
+      src: photoUrl(path),
+      filename: path.slice(path.lastIndexOf('/') + 1),
+      width: entry.width,
+      height: entry.height,
+    }
+  })
 }
