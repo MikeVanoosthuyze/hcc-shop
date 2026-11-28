@@ -24,9 +24,9 @@ export default function AdminLoginPage() {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ password }),
-    })
+    }).catch(() => null)
 
-    if (res.ok || res.redirected) {
+    if (res?.ok) {
       router.push('/admin')
       router.refresh()
     } else {

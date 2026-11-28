@@ -1,0 +1,256 @@
+# HCC Shop online zetten op Azure
+
+Deze handleiding zet de shop eenmalig op **Azure Container Apps** (regio Sweden
+Central, naast de Supabase-database in Stockholm). Daarna gaat elke push naar
+`main` automatisch online via GitHub Actions.
+
+**Kosten:** €0 per maand binnen het gratis tegoed van Azure (2 miljoen
+verzoeken, 180.000 vCPU-seconden en 360.000 GiB-seconden per maand, plus 100 GB
+dataverkeer). De app valt stil als er geen verkeer is; het eerste bezoek daarna
+duurt enkele seconden.
+
+## Hoe het in elkaar zit
+
+| Onderdeel | Waar | Kost |
+|---|---|---|
+| Website en API | Azure Container Apps (Sweden Central) | gratis tegoed |
+| Containerimage | GitHub Container Registry (ghcr.io) | gratis |
+| Bouwen en uitrollen | GitHub Actions (`.github/workflows/deploy.yml`) | gratis |
+| Batches elk uur verwerken | GitHub Actions (`.github/workflows/process-batches.yml`) | gratis |
+| Database en foto's | Supabase | gratis plan |
+
+Geheimen (database, Stripe, wachtwoorden) staan alleen in Azure, als secrets van
+de container app. Ze zitten nooit in de image of in git.
+
+---
+
+## 0. Vooraf
+
+- De code staat op GitHub, en de branch die online moet staat op `main`
+  (merge `phase/6-i18n` via een pull request naar `main`). Uitrollen gebeurt
+  alleen vanaf `main`.
+- Je hebt een bankkaart met een **Visa- of Mastercard-logo** (debet mag, prepaid
+  niet).
+
+## 1. Azure-account en budgetwaarschuwing
+
+1. Maak een account op <https://azure.microsoft.com> (liefst met een
+   HCC-e-mailadres, zodat het niet aan één persoon hangt).
+2. Kies betalen per gebruik ("pay-as-you-go"). Azure stopt **niet** vanzelf bij
+   een bedrag, dus zet meteen een waarschuwing:
+   **Portal → Cost Management → Budgets → Add**: bedrag €5 per maand,
+   waarschuwingen bij 50% en 100%, naar jouw e-mailadres.
+
+## 2. Cloud Shell openen
+
+Open <https://portal.azure.com>, klik bovenaan op het Cloud Shell-icoon (`>_`)
+en kies **Bash**. Kies bij de eerste keer **"No storage account required"**
+(anders betaal je voor opslag).
+
+Zet deze variabelen (pas aan waar nodig) en laat de shell open voor de volgende
+stappen:
+
+```bash
+RG=hcc-shop
+LOCATION=swedencentral
+ENV_NAME=hcc-shop-env
+APP=hcc-shop
+GH_OWNER=MikeVanoosthuyze        # GitHub-gebruiker of -organisatie
+GH_REPO=hcc-shop
+```
+
+## 3. Resource group en omgeving aanmaken
+
+```bash
+az extension add --name containerapp --upgrade
+az provider register --namespace Microsoft.App --wait
+az group create --name $RG --location $LOCATION
+az containerapp env create --name $ENV_NAME --resource-group $RG \
+  --location $LOCATION --logs-destination none
+```
+
+`--logs-destination none` slaat geen logs op (dat kost geld). Live meekijken
+blijft mogelijk, zie stap 11.
+
+## 4. Eerste image bouwen
+
+1. GitHub → repo → **Settings → Secrets and variables → Actions → Variables**,
+   voeg toe:
+   - `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`: de publieke Stripe-sleutel
+     (`pk_test_...` om te testen, later `pk_live_...`)
+   - `NEXT_PUBLIC_PHOTOS_BASE_URL`:
+     `https://umcjayfxjiezgjabfrlh.supabase.co/storage/v1/object/public/photos`
+2. GitHub → **Actions → Deploy → Run workflow** op `main`. De job `build` zet de
+   image op `ghcr.io/<owner>/hcc-shop`. De job `deploy` wordt overgeslagen
+   zolang stap 8 niet gedaan is; dat is normaal.
+
+## 5. Azure toegang geven tot de image
+
+De image staat in GitHub Container Registry. Kies één van beide:
+
+- **Package publiek maken** (eenvoudigst, geen token dat kan vervallen): GitHub →
+  jouw profiel → **Packages → hcc-shop → Package settings → Change visibility →
+  Public**. De image bevat de code en de publieke Stripe-sleutel, geen
+  geheimen. Doe dit alleen als de code publiek mag zijn.
+- **Privé houden**: maak een token: GitHub → **Settings → Developer settings →
+  Personal access tokens → Tokens (classic) → Generate new token**, alleen
+  scope `read:packages`. Een vervallen token betekent dat Azure de image niet
+  meer kan ophalen en de site niet meer opstart; kies een lange geldigheid en
+  zet een herinnering in je agenda.
+
+## 6. Container app aanmaken
+
+Vul de waarden tussen `<...>` in. Gebruik **nieuwe, sterke** waarden voor
+`CRON_SECRET` en het admin-wachtwoord (bijvoorbeeld `openssl rand -hex 32` in
+Cloud Shell). De webhook-secret van Stripe ken je pas in stap 9: zet daar
+voorlopig `whsec_placeholder`.
+
+```bash
+az containerapp create --name $APP --resource-group $RG --environment $ENV_NAME \
+  --image ghcr.io/${GH_OWNER,,}/$GH_REPO:latest \
+  --ingress external --target-port 3000 \
+  --min-replicas 0 --max-replicas 1 \
+  --cpu 0.25 --memory 0.5Gi \
+  --secrets \
+    database-url='<DATABASE_URL: Supabase pooler, poort 6543>' \
+    stripe-secret-key='<sk_test_... of sk_live_...>' \
+    stripe-webhook-secret='whsec_placeholder' \
+    cron-secret='<lange willekeurige waarde>' \
+    admin-password='<sterk wachtwoord>' \
+  --env-vars \
+    DATABASE_URL=secretref:database-url \
+    STRIPE_SECRET_KEY=secretref:stripe-secret-key \
+    STRIPE_WEBHOOK_SECRET=secretref:stripe-webhook-secret \
+    CRON_SECRET=secretref:cron-secret \
+    ADMIN_PASSWORD=secretref:admin-password
+```
+
+Bij een **privé** package voeg je toe:
+`--registry-server ghcr.io --registry-username $GH_OWNER --registry-password '<token uit stap 5>'`
+
+- `--min-replicas 0`: valt stil zonder verkeer (gratis).
+- `--max-replicas 1`: begrenst de kosten.
+- `0.25` vCPU / `0.5Gi`: de app gebruikt ±300 MB. Zie je herstarts wegens
+  geheugen, zet dan `--cpu 0.5 --memory 1Gi` (minder gratis uren per maand).
+
+Het adres van de shop:
+
+```bash
+az containerapp show --name $APP --resource-group $RG \
+  --query properties.configuration.ingress.fqdn -o tsv
+```
+
+Open `https://<dat adres>` in je browser. Start de app niet, kijk dan in stap 11
+naar de logs; ontbreekt een variabele, dan staat dat er letterlijk.
+
+## 7. Batches elk uur laten verwerken
+
+GitHub → **Settings → Secrets and variables → Actions**:
+
+- **Secret** `CRON_SECRET`: dezelfde waarde als in stap 6
+- **Variable** `APP_URL`: `https://<adres uit stap 6>` (zonder `/` op het einde)
+
+Test: **Actions → Process batches → Run workflow**. Een groene run betekent dat
+alles werkt. Mislukt een run later, dan mailt GitHub je.
+
+## 8. Automatisch uitrollen vanuit GitHub
+
+GitHub logt in bij Azure met een kortlevend token (OIDC). Er staat dus geen
+wachtwoord van Azure in GitHub. In Cloud Shell:
+
+```bash
+SUB_ID=$(az account show --query id -o tsv)
+TENANT_ID=$(az account show --query tenantId -o tsv)
+APP_ID=$(az ad app create --display-name hcc-shop-github-deploy --query appId -o tsv)
+az ad sp create --id $APP_ID
+az ad app federated-credential create --id $APP_ID --parameters "{
+  \"name\": \"github-main\",
+  \"issuer\": \"https://token.actions.githubusercontent.com\",
+  \"subject\": \"repo:$GH_OWNER/$GH_REPO:ref:refs/heads/main\",
+  \"audiences\": [\"api://AzureADTokenExchange\"]
+}"
+az role assignment create --assignee $APP_ID --role Contributor \
+  --scope $(az group show --name $RG --query id -o tsv)
+
+echo "AZURE_CLIENT_ID=$APP_ID"
+echo "AZURE_TENANT_ID=$TENANT_ID"
+echo "AZURE_SUBSCRIPTION_ID=$SUB_ID"
+```
+
+Zet in GitHub → **Variables**: `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`,
+`AZURE_SUBSCRIPTION_ID` (de drie waarden hierboven), `AZURE_RESOURCE_GROUP` =
+`hcc-shop` en `AZURE_CONTAINER_APP` = `hcc-shop`.
+
+De rol geldt alleen voor deze resource group. Vanaf nu gaat elke push naar
+`main` vanzelf online (Actions → Deploy).
+
+## 9. Stripe-webhook koppelen
+
+Stripe Dashboard (eerst in **testmodus**) → **Developers → Webhooks → Add
+endpoint**:
+
+- URL: `https://<adres uit stap 6>/api/webhooks/stripe`
+- Events: `payment_intent.amount_capturable_updated`,
+  `payment_intent.payment_failed`, `payment_intent.canceled`
+
+Kopieer de signing secret (`whsec_...`) en zet ze in Azure. Een gewijzigde secret
+wordt pas actief na een herstart:
+
+```bash
+az containerapp secret set --name $APP --resource-group $RG \
+  --secrets stripe-webhook-secret='<whsec_...>'
+az containerapp revision restart --name $APP --resource-group $RG \
+  --revision $(az containerapp revision list --name $APP --resource-group $RG \
+    --query "[?properties.active].name | [0]" -o tsv)
+```
+
+## 10. Testen
+
+- De shop, de kalender en de foto's laden op het Azure-adres.
+- `/admin` vraagt het nieuwe wachtwoord; inloggen en uitloggen werken.
+- Een testbestelling met Stripe-testkaart `4242 4242 4242 4242` komt in de admin
+  als "geautoriseerd", en in Stripe onder Webhooks als geslaagde levering.
+- **Actions → Process batches** is groen.
+
+## 11. Beheer
+
+- **Live logs:**
+  `az containerapp logs show --name $APP --resource-group $RG --follow`
+- **Een geheim wijzigen:** `az containerapp secret set ...` en daarna
+  `revision restart` (zie stap 9).
+- **Nieuwe versie:** push naar `main`. Start de nieuwe versie niet (bv. een
+  ontbrekende variabele), dan blijft de vorige versie gewoon draaien.
+
+## Voor je live gaat
+
+- Stripe op **live**: `pk_live_...` als GitHub-variabele (en opnieuw uitrollen),
+  `sk_live_...` en een live webhook (stap 9, in live-modus) als Azure-secrets.
+- De database bevat nog **demo-data** uit de seed (nep-bestellingen en
+  -batches). Die moet weg voor echte klanten de shop zien.
+- `SUPABASE_SERVICE_ROLE_KEY` hoort niet in productie; die is alleen nodig voor
+  `pnpm photos:upload` op je eigen computer.
+
+## Later: eigen domein
+
+De domeinnaam zelf koop je bij een registrar (±€10 per jaar voor `.be`). Hou de
+DNS bij de registrar (gratis); een DNS-zone in Azure kost geld.
+
+1. Zet bij je registrar een `CNAME` van bv. `shop.jouwdomein.be` naar het
+   Azure-adres uit stap 6, plus het `TXT`-record dat Azure vraagt
+   (`asuid.shop...`). De CNAME moet **rechtstreeks** naar Azure wijzen, niet via
+   een proxy zoals Cloudflare.
+2. Koppel het domein en laat Azure gratis een certificaat aanmaken:
+
+   ```bash
+   az containerapp hostname add --hostname shop.jouwdomein.be \
+     --name $APP --resource-group $RG
+   az containerapp hostname bind --hostname shop.jouwdomein.be \
+     --name $APP --resource-group $RG --environment $ENV_NAME \
+     --validation-method CNAME
+   ```
+
+3. Pas `APP_URL` in GitHub en de webhook-URL in Stripe aan naar het nieuwe adres.
+
+Voor een domein zonder `shop.` ervoor (bv. `jouwdomein.be`) gebruik je een
+`A`-record; zie de Azure-documentatie "Custom domain names and free managed
+certificates".

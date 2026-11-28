@@ -170,7 +170,7 @@ async function upload() {
 
   console.log(`✓ Bucket "${BUCKET}" now holds exactly the ${entries.length} photos in the manifest`)
   if (toDelete.length > 0) console.log(`  deleted ${toDelete.length} photo(s) that are no longer used`)
-  console.log(`  NEXT_PUBLIC_PHOTOS_BASE_URL for Vercel (all environments):`)
+  console.log(`  NEXT_PUBLIC_PHOTOS_BASE_URL for the production build (GitHub variable):`)
   console.log(`  ${base}/storage/v1/object/public/${BUCKET}`)
 }
 

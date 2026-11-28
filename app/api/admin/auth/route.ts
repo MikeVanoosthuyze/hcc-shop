@@ -30,7 +30,9 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Invalid credentials' }, { status: 401 })
   }
 
-  const response = NextResponse.redirect(new URL('/admin', request.url))
+  // No redirect: behind a container ingress request.url holds the internal
+  // address (http://0.0.0.0:3000). The login page navigates to /admin itself.
+  const response = NextResponse.json({ ok: true })
   response.cookies.set(ADMIN_SESSION_COOKIE, createAdminSessionToken(), {
     httpOnly: true,
     sameSite: 'strict',

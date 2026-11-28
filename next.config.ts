@@ -4,6 +4,8 @@ import type { NextConfig } from 'next'
 const withNextIntl = createNextIntlPlugin('./i18n/request.ts')
 
 const nextConfig: NextConfig = {
+  // Self-contained server in .next/standalone, used by the Dockerfile
+  output: 'standalone',
   turbopack: {
     root: __dirname,
   },

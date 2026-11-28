@@ -1,0 +1,29 @@
+# Keep the build context small, and keep secrets and local-only files out of
+# the image. Secrets are passed as runtime environment variables.
+.env*
+.git
+.github
+.claude
+.next
+node_modules
+coverage
+tsconfig.tsbuildinfo
+Dockerfile
+.dockerignore
+
+# Photos are served from Supabase Storage, never from the image
+public/images
+public/photos
+public/foto's hcc
+public/**/*.jpg
+public/**/*.jpeg
+public/**/*.JPG
+
+# Local documents and tooling not needed to build the app
+*.md
+!README.md
+OFFERTE-*
+TOELICHTING-*
+UITLEG-*
+prompts
+scripts
