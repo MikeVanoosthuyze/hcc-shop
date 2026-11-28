@@ -141,3 +141,7 @@ dist
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 .vite/
+
+# Site photos: never commit — large originals, hosted outside git
+/public/images/**/*.jpg
+/public/images/**/*.jpeg
