@@ -1,0 +1,327 @@
+{
+  "Header": {
+    "home": "Home",
+    "shop": "Shop",
+    "calendar": "Calendar"
+  },
+  "Footer": {
+    "tagline": "Hombres Cycling Community",
+    "navigateHeading": "Navigate",
+    "navHome": "Home",
+    "navShop": "Shop",
+    "navCalendar": "Calendar",
+    "followHeading": "Follow us",
+    "instagramHandle": "@hombrescc",
+    "instagramCta": "Follow on Instagram",
+    "manufactured": "Apparel manufactured by Gobik",
+    "copyright": "© {year} Hombres Cycling Community",
+    "adminLink": "Admin"
+  },
+  "Landing": {
+    "heroTagline": "Hombres Cycling Community",
+    "heroSubtitle": "A community for cycling lovers. No obligations, just riding together.",
+    "heroCtaShop": "View the collection",
+    "heroCtaCalendar": "Our calendar",
+    "aboutLabel": "Who we are",
+    "aboutTitle": "Who or What is HCC",
+    "aboutP1": "HCC stands for Hombres Cycling Community. Don't be misled by the first part of our name — HCC is for both men and women.",
+    "aboutP2": "Hombres refers to the name of a group of childhood friends, whose love for cycling has grown over the years.",
+    "aboutP3": "With HCC, we want to share that passion with others and build a cycling community — without any obligations.",
+    "meetingLabel": "Where",
+    "meetingTitle": "Hope to see you",
+    "meetingLocation": "Parking Lot Damier Kuurne",
+    "meetingNear": "Close to the Leie",
+    "meetingInfo": "Date, time, distance and duration are always shared on our calendar page.",
+    "meetingOpenMaps": "Open in Google Maps",
+    "navAbout": "Who we are",
+    "navMeeting": "Meeting point",
+    "navEvents": "Upcoming rides",
+    "navMoments": "Moments",
+    "navRules": "Houserules",
+    "navClosing": "Closing",
+    "rulesLabel": "Houserules",
+    "rulesTitle": "A few agreements",
+    "rule1": "If we leave together, we arrive together.",
+    "rule2": "These are social rides, so don't be a d*ck.",
+    "rule3": "We help each other when in trouble, but be self-sufficient.",
+    "rule4": "Safety first — we don't want to give the sport a bad name.",
+    "closingTitle": "Hope to see you soon",
+    "closingBody": "Follow us on Instagram or check our calendar to join a ride.",
+    "closingCta": "Go to the shop",
+    "eventsLabel": "What's coming up",
+    "eventsTitle": "Upcoming rides",
+    "eventsCtaAll": "View full calendar",
+    "eventsEmpty": "No rides scheduled yet.",
+    "todayLabel": "Today",
+    "todayCta": "View ride",
+    "typeCyclo": "Cyclo",
+    "typeRace": "Race",
+    "typeRun": "Run"
+  },
+  "Calendar": {
+    "label": "Season 2026",
+    "title": "Calendar",
+    "subtitle": "A small overview of the planned cyclos and races. Feel free to join us.",
+    "filterAll": "All",
+    "filterCyclo": "Cyclos",
+    "filterRace": "Races",
+    "typeCyclo": "Cyclo",
+    "typeRace": "Race",
+    "typeRun": "Run",
+    "tentativeNote": "* A large part of our group is travelling, so these cyclos are subject to change.",
+    "tentativeBadge": "Tentative",
+    "pastEvents": "Past events",
+    "upcomingEvents": "Upcoming events",
+    "empty": "No events scheduled yet.",
+    "viewGrid": "Grid",
+    "viewList": "List",
+    "back": "Back to home"
+  },
+  "LocaleSwitcher": {
+    "label": "Language"
+  },
+  "Home": {
+    "collection": "Hombres Cycling Community — 2025 Collection",
+    "title": "Pre-orders",
+    "description": "Select a size, authorize your card, and your order is placed. Payment is only collected when the batch reaches its minimum.",
+    "empty": "No pre-orders open right now.",
+    "emptySubtext": "Check back soon or follow us for updates."
+  },
+  "Product": {
+    "back": "← All pre-orders",
+    "preorder": "* Pre-order *",
+    "howItWorksTitle": "How it works",
+    "howItWorksText": "Select your size below. Your card is authorized (held) but not charged. Once this batch reaches its minimum of 5 orders, payment is collected and your order goes to Gobik for production.",
+    "selectSize": "Select size"
+  },
+  "OrderNew": {
+    "preorder": "Pre-order",
+    "title": "Complete your reservation",
+    "size": "Size",
+    "price": "Price",
+    "disclaimer": "Your card is authorized now but only charged when this batch reaches its minimum. No charge if it doesn't."
+  },
+  "OrderStatus": {
+    "reference": "Order reference",
+    "product": "Product",
+    "size": "Size",
+    "amount": "Amount",
+    "name": "Name",
+    "batchProgress": "Batch progress",
+    "viewProduct": "View product page",
+    "backToShop": "Back to shop",
+    "status": {
+      "authorized": {
+        "label": "Pre-order confirmed",
+        "message": "Your pre-order is confirmed. Your card has been authorized but not charged. Payment will only be collected when this batch reaches its minimum."
+      },
+      "captured": {
+        "label": "Payment collected",
+        "message": "Your payment has been collected. This batch reached its minimum and your order is going to production with Gobik."
+      },
+      "cancelled": {
+        "label": "Pre-order cancelled",
+        "message": "This batch did not reach its minimum before the deadline. Your card authorization has been released. No charge was made."
+      },
+      "failed": {
+        "label": "Payment failed",
+        "message": "There was a problem with your payment. No charge was made. Please contact us if you have questions."
+      }
+    }
+  },
+  "BatchProgress": {
+    "confirmed": "Confirmed — going to production",
+    "failed": "Batch failed — authorization released",
+    "minimumReached": "Minimum reached — confirming soon",
+    "oneMore": "1 more order needed",
+    "moreNeeded": "{count} more orders needed",
+    "deadlinePassed": "Deadline passed",
+    "closesTomorrow": "Closes tomorrow",
+    "closesInDays": "Closes in {days} days",
+    "closesOn": "Closes on {date}"
+  },
+  "SizePicker": {
+    "noSizes": "No sizes available.",
+    "preorder": "Pre-order",
+    "confirmed": "Confirmed",
+    "closed": "Closed"
+  },
+  "Admin": {
+    "nav": {
+      "dashboard": "Dashboard",
+      "batches": "Batches",
+      "orders": "Orders",
+      "logout": "Sign out"
+    },
+    "login": {
+      "label": "* Admin terminal *",
+      "title": "Welcome back",
+      "subtitle": "Enter your password to manage the HCC backoffice — batches, orders and events.",
+      "password": "Password",
+      "submit": "Sign in",
+      "submitting": "Signing in…",
+      "error": "Incorrect password.",
+      "footnote": "Hombres Cycling Community · Members only",
+      "backToShop": "← Back to the site"
+    },
+    "dashboard": {
+      "title": "Dashboard",
+      "openBatches": "Open batches",
+      "openBatchesSub": "Currently accepting pre-orders",
+      "pending": "Pending amount",
+      "pendingSub": "Authorized, not yet captured",
+      "captured": "Captured amount",
+      "capturedSub": "Successfully charged",
+      "byStatus": "Orders by status",
+      "colStatus": "Status",
+      "colCount": "Count",
+      "statusAuthorized": "Pending (authorized)",
+      "statusCaptured": "Captured",
+      "statusCancelled": "Cancelled",
+      "statusFailed": "Failed"
+    },
+    "batches": {
+      "title": "Batches",
+      "newBatch": "New batch",
+      "empty": "No batches yet. Create one to get started.",
+      "colProduct": "Product",
+      "colVariant": "Variant",
+      "colSize": "Size",
+      "colPrice": "Price",
+      "colOrders": "Orders",
+      "colDeadline": "Deadline",
+      "colStatus": "Status",
+      "colActions": "Actions",
+      "statusOpen": "Open",
+      "statusConfirmed": "Confirmed",
+      "statusFailed": "Failed",
+      "deadlinePassed": "Expired",
+      "deadlineTomorrow": "Tomorrow",
+      "deadlineInDays": "In {days} days"
+    },
+    "orders": {
+      "title": "Orders ({count})",
+      "empty": "No orders yet.",
+      "colCustomer": "Customer",
+      "colEmail": "Email",
+      "colProduct": "Product",
+      "colSize": "Size",
+      "colAmount": "Amount",
+      "colStatus": "Status",
+      "colDate": "Date",
+      "statusAuthorized": "Pending",
+      "statusCaptured": "Captured",
+      "statusCancelled": "Cancelled",
+      "statusFailed": "Failed"
+    },
+    "batchDetail": {
+      "subtitle": "Batch detail",
+      "colPrice": "Price",
+      "colMinQty": "Min. qty",
+      "colDeadline": "Deadline",
+      "colStatus": "Status",
+      "statusOpen": "Open",
+      "statusConfirmed": "Confirmed",
+      "statusFailed": "Failed",
+      "orders": "Orders ({count})",
+      "noOrders": "No orders yet.",
+      "colName": "Name",
+      "colEmail": "Email",
+      "colAmount": "Amount",
+      "statusAuthorized": "Pending",
+      "statusCaptured": "Captured",
+      "statusCancelled": "Cancelled"
+    },
+    "newBatch": {
+      "title": "New Batch",
+      "product": "Product",
+      "variant": "Variant",
+      "size": "Size",
+      "price": "Price (EUR)",
+      "deadline": "Deadline (max 6 days from now)",
+      "deadlineHint": "Stripe card authorizations expire after 7 days — keep deadline within 6 days.",
+      "selectProduct": "Select product…",
+      "selectVariant": "Select variant…",
+      "selectSize": "Select size…",
+      "submit": "Create batch",
+      "submitting": "Creating…",
+      "cancel": "Cancel",
+      "invalidPrice": "Invalid price",
+      "createFailed": "Failed to create batch"
+    },
+    "batchActions": {
+      "confirmPrompt": "Are you sure you want to confirm this batch?",
+      "failPrompt": "Are you sure you want to fail this batch?",
+      "confirm": "Confirm",
+      "fail": "Fail",
+      "partialFailure": "{count, plural, one {# payment} other {# payments}} could not be processed. This is retried automatically every hour — see the logs for details."
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Page {page} of {totalPages}",
+      "itemSingular": "result",
+      "itemPlural": "results"
+    },
+    "events": {
+      "navLabel": "Events",
+      "title": "Events",
+      "newEvent": "New event",
+      "empty": "No events yet. Create one to get started.",
+      "colDate": "Date",
+      "colTitle": "Title",
+      "colType": "Type",
+      "colDistances": "Distances",
+      "colTentative": "Tentative",
+      "colActions": "Actions",
+      "typeCyclo": "Cyclo",
+      "typeRace": "Race",
+      "typeRun": "Run",
+      "edit": "Edit",
+      "delete": "Delete",
+      "deletePrompt": "Are you sure you want to delete this event?",
+      "yes": "Yes",
+      "no": "No"
+    },
+    "eventForm": {
+      "createTitle": "New event",
+      "editTitle": "Edit event",
+      "labelTitle": "Title",
+      "placeholderTitle": "e.g. Kuurne-Brussel-Kuurne",
+      "labelDate": "Date",
+      "labelType": "Type",
+      "labelDistances": "Distances",
+      "placeholderDistances": "e.g. 85km / 110km / 140km",
+      "distancesHint": "One or more distances, separated by /",
+      "labelDescription": "Description (optional)",
+      "labelTentative": "Tentative",
+      "tentativeHint": "Mark this event with * (e.g. when the group is travelling)",
+      "submitCreate": "Create event",
+      "submitUpdate": "Save changes",
+      "submitting": "Working…",
+      "cancel": "Cancel",
+      "titleRequired": "Title is required",
+      "dateRequired": "Date is required",
+      "createFailed": "Failed to create event",
+      "updateFailed": "Failed to update event"
+    }
+  },
+  "ProductCard": {
+    "sizesOpen": "{count, plural, one {# size open} other {# sizes open}}",
+    "from": "From",
+    "noBatches": "No open batches"
+  },
+  "NotFound": {
+    "code": "404",
+    "title": "Page not found",
+    "description": "The page you're looking for doesn't exist.",
+    "back": "← Back to shop"
+  },
+  "Notices": {
+    "confirmFailed": "We couldn't confirm your order. If an amount was reserved on your card anyway, please contact us and we'll sort it out.",
+    "batchClosed": "This batch closed while you were paying. Your authorization has been released and you won't be charged.",
+    "paymentFailed": "Your payment wasn't authorized. You haven't been charged — feel free to try again.",
+    "checkoutBatchClosed": "This batch has closed in the meantime, so it no longer takes orders. You haven't been charged.",
+    "checkoutFailed": "Something went wrong while preparing your payment. You haven't been charged — please try again."
+  }
+}

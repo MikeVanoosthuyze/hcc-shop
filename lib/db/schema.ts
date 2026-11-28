@@ -1,0 +1,122 @@
+import { pgTable, pgEnum, uuid, text, integer, timestamp, boolean } from 'drizzle-orm/pg-core'
+
+export const batchStatusEnum = pgEnum('batch_status', ['open', 'confirmed', 'failed'])
+
+export const orderStatusEnum = pgEnum('order_status', [
+  'authorized',
+  'captured',
+  'cancelled',
+  'failed',
+])
+
+export const products = pgTable('products', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  name: text('name').notNull(),
+  slug: text('slug').notNull().unique(),
+  description: text('description'),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+})
+
+export const productVariants = pgTable('product_variants', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  productId: uuid('product_id')
+    .notNull()
+    .references(() => products.id, { onDelete: 'cascade' }),
+  name: text('name').notNull(),
+  imageUrls: text('image_urls').array().default([]),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+})
+
+export const batches = pgTable('batches', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  variantId: uuid('variant_id')
+    .notNull()
+    .references(() => productVariants.id, { onDelete: 'cascade' }),
+  size: text('size').notNull(),
+  price: integer('price').notNull(),
+  minQuantity: integer('min_quantity').notNull().default(5),
+  deadline: timestamp('deadline', { withTimezone: true }).notNull(),
+  status: batchStatusEnum('status').notNull().default('open'),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+})
+
+export const eventTypeEnum = pgEnum('event_type', ['cyclo', 'race', 'run'])
+
+export const events = pgTable('events', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  title: text('title').notNull(),
+  date: timestamp('date', { withTimezone: true }).notNull(),
+  type: eventTypeEnum('type').notNull().default('cyclo'),
+  distances: text('distances'),
+  description: text('description'),
+  isTentative: boolean('is_tentative').notNull().default(false),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+})
+
+export const orders = pgTable('orders', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  batchId: uuid('batch_id')
+    .notNull()
+    .references(() => batches.id),
+  customerName: text('customer_name').notNull(),
+  customerEmail: text('customer_email').notNull(),
+  amount: integer('amount').notNull(),
+  stripePaymentIntentId: text('stripe_payment_intent_id').notNull().unique(),
+  status: orderStatusEnum('status').notNull().default('authorized'),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+})
+
+export type Product = typeof products.$inferSelect
+export type NewProduct = typeof products.$inferInsert
+
+export type ProductVariant = typeof productVariants.$inferSelect
+export type NewProductVariant = typeof productVariants.$inferInsert
+
+export type Batch = typeof batches.$inferSelect
+export type NewBatch = typeof batches.$inferInsert
+export type BatchStatus = typeof batchStatusEnum.enumValues[number]
+
+export type Order = typeof orders.$inferSelect
+export type NewOrder = typeof orders.$inferInsert
+export type OrderStatus = typeof orderStatusEnum.enumValues[number]
+
+export type Event = typeof events.$inferSelect
+export type NewEvent = typeof events.$inferInsert
+export type EventType = typeof eventTypeEnum.enumValues[number]
+
+export const schema = {
+  products,
+  productVariants,
+  batches,
+  orders,
+  events,
+  batchStatusEnum,
+  orderStatusEnum,
+  eventTypeEnum,
+}
+
+export const ALLOWED_SIZES = [
+  '3XS', '2XS', 'XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL',
+] as const
+
+export type Size = typeof ALLOWED_SIZES[number]
+
+import { relations } from 'drizzle-orm'
+
+export const productsRelations = relations(products, ({ many }) => ({
+  variants: many(productVariants),
+}))
+
+export const productVariantsRelations = relations(productVariants, ({ one, many }) => ({
+  product: one(products, { fields: [productVariants.productId], references: [products.id] }),
+  batches: many(batches),
+}))
+
+export const batchesRelations = relations(batches, ({ one, many }) => ({
+  variant: one(productVariants, { fields: [batches.variantId], references: [productVariants.id] }),
+  orders: many(orders),
+}))
+
+export const ordersRelations = relations(orders, ({ one }) => ({
+  batch: one(batches, { fields: [orders.batchId], references: [batches.id] }),
+}))

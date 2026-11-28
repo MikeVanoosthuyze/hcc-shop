@@ -1,0 +1,57 @@
+# Processes batches every hour: decides expired batches (capture or release
+# the card holds) and retries payments that failed earlier.
+#
+# The app runs on Azure Container Apps and scales to zero when idle, so this
+# free hourly call is what triggers the work (the first call after a quiet
+# period also wakes the app, which takes a few seconds). The endpoint is
+# idempotent, so overlapping or repeated runs are harmless.
+#
+# Setup — GitHub repo → Settings → Secrets and variables → Actions
+# (see docs/DEPLOY-AZURE.md):
+#   Secret   CRON_SECRET  same value as the CRON_SECRET of the container app
+#   Variable APP_URL      production URL without trailing slash, e.g.
+#                         https://hcc-shop.<code>.swedencentral.azurecontainerapps.io
+#
+# A failed run (endpoint down, or batches/payments that could not be
+# processed) fails this workflow, and GitHub emails you about it.
+
+name: Process batches
+
+on:
+  schedule:
+    - cron: '17 * * * *' # hourly at :17 — the top of the hour is busiest on GitHub
+  workflow_dispatch: {} # "Run workflow" button for a manual run
+
+permissions: {}
+
+concurrency:
+  group: process-batches
+  cancel-in-progress: false
+
+jobs:
+  process-batches:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Call /api/cron/batches
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          APP_URL: ${{ vars.APP_URL }}
+        run: |
+          # Not set up yet (before the Azure setup): skip instead of failing
+          # every hour and sending an email each time.
+          if [ -z "$CRON_SECRET" ] || [ -z "$APP_URL" ]; then
+            echo "::warning::Skipped: set the CRON_SECRET secret and the APP_URL variable (see docs/DEPLOY-AZURE.md, step 7)"
+            exit 0
+          fi
+
+          response=$(curl --fail-with-body --silent --show-error --max-time 120 \
+            --retry 2 --retry-delay 30 --retry-all-errors \
+            -H "Authorization: Bearer $CRON_SECRET" \
+            "$APP_URL/api/cron/batches")
+          echo "$response"
+
+          if ! echo "$response" | grep -q '"ok":true'; then
+            echo "::error::Some batches or payments could not be processed — check the container app's log stream in Azure. They are retried next run."
+            exit 1
+          fi

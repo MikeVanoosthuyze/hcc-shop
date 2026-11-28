@@ -1,0 +1,327 @@
+{
+  "Header": {
+    "home": "Home",
+    "shop": "Shop",
+    "calendar": "Kalender"
+  },
+  "Footer": {
+    "tagline": "Hombres Cycling Community",
+    "navigateHeading": "Navigeer",
+    "navHome": "Home",
+    "navShop": "Shop",
+    "navCalendar": "Kalender",
+    "followHeading": "Volg ons",
+    "instagramHandle": "@hombrescc",
+    "instagramCta": "Volg op Instagram",
+    "manufactured": "Kleding vervaardigd door Gobik",
+    "copyright": "© {year} Hombres Cycling Community",
+    "adminLink": "Admin"
+  },
+  "Landing": {
+    "heroTagline": "Hombres Cycling Community",
+    "heroSubtitle": "Een community voor wielerliefhebbers. Geen verplichtingen, gewoon samen rijden.",
+    "heroCtaShop": "Bekijk de collectie",
+    "heroCtaCalendar": "Onze kalender",
+    "aboutLabel": "Wie zijn we",
+    "aboutTitle": "Who or What is HCC",
+    "aboutP1": "HCC staat voor Hombres Cycling Community. Laat je niet misleiden door het eerste deel van de naam — HCC is er voor zowel mannen als vrouwen.",
+    "aboutP2": "Hombres verwijst naar een groep jeugdvrienden, wiens liefde voor de fiets in de loop der jaren alleen maar is gegroeid.",
+    "aboutP3": "Met HCC willen we die passie delen met anderen en een fietsgemeenschap opbouwen — zonder verplichtingen.",
+    "meetingLabel": "Waar",
+    "meetingTitle": "We zien je graag",
+    "meetingLocation": "Parking Lot Damier Kuurne",
+    "meetingNear": "Vlakbij de Leie",
+    "meetingInfo": "Datum, tijd, afstand en duur worden gedeeld via onze kalenderpagina.",
+    "meetingOpenMaps": "Open in Google Maps",
+    "navAbout": "Wie we zijn",
+    "navMeeting": "Verzamelpunt",
+    "navEvents": "Komende ritten",
+    "navMoments": "Momenten",
+    "navRules": "Huisregels",
+    "navClosing": "Slot",
+    "rulesLabel": "Houserules",
+    "rulesTitle": "Een paar afspraken",
+    "rule1": "Als we samen vertrekken, komen we samen aan.",
+    "rule2": "Dit zijn social rides — doe niet vervelend.",
+    "rule3": "We helpen elkaar bij pech, maar wees zelfredzaam.",
+    "rule4": "Veiligheid eerst — we willen de sport geen slechte naam geven.",
+    "closingTitle": "Hope to see you soon",
+    "closingBody": "Volg ons via Instagram of bekijk onze kalender om mee te rijden.",
+    "closingCta": "Naar de shop",
+    "eventsLabel": "Wat komt eraan",
+    "eventsTitle": "Komende ritten",
+    "eventsCtaAll": "Bekijk volledige kalender",
+    "eventsEmpty": "Nog geen geplande ritten.",
+    "todayLabel": "Vandaag",
+    "todayCta": "Bekijk rit",
+    "typeCyclo": "Cyclo",
+    "typeRace": "Koers",
+    "typeRun": "Loop"
+  },
+  "Calendar": {
+    "label": "Seizoen 2026",
+    "title": "Kalender",
+    "subtitle": "Een overzicht van de geplande cyclo's en koersen. Voel je vrij om mee te rijden.",
+    "filterAll": "Alles",
+    "filterCyclo": "Cyclo's",
+    "filterRace": "Races",
+    "typeCyclo": "Cyclo",
+    "typeRace": "Race",
+    "typeRun": "Loop",
+    "tentativeNote": "* Een groot deel van onze groep is op reis, dus deze cyclo's staan onder voorbehoud.",
+    "tentativeBadge": "Onder voorbehoud",
+    "pastEvents": "Voorbije events",
+    "upcomingEvents": "Komende events",
+    "empty": "Nog geen events ingepland.",
+    "viewGrid": "Blokjes",
+    "viewList": "Lijst",
+    "back": "Terug naar home"
+  },
+  "LocaleSwitcher": {
+    "label": "Taal"
+  },
+  "Home": {
+    "collection": "Hombres Cycling Community — 2025 Collectie",
+    "title": "Voorbestellingen",
+    "description": "Kies een maat, autoriseer je kaart en je bestelling is geplaatst. Betaling wordt alleen geïnd wanneer de batch zijn minimum bereikt.",
+    "empty": "Geen voorbestellingen open.",
+    "emptySubtext": "Kom later terug of volg ons voor updates."
+  },
+  "Product": {
+    "back": "← Alle voorbestellingen",
+    "preorder": "* Voorbestelling *",
+    "howItWorksTitle": "Hoe het werkt",
+    "howItWorksText": "Kies je maat hieronder. Je kaart wordt geautoriseerd (geblokkeerd) maar niet belast. Zodra dit batch zijn minimum van 5 bestellingen bereikt, wordt de betaling geïnd en gaat je bestelling naar Gobik voor productie.",
+    "selectSize": "Kies maat"
+  },
+  "OrderNew": {
+    "preorder": "Voorbestelling",
+    "title": "Bevestig je reservatie",
+    "size": "Maat",
+    "price": "Prijs",
+    "disclaimer": "Je kaart wordt nu geautoriseerd maar alleen belast als dit batch zijn minimum bereikt. Geen kosten als het minimum niet bereikt wordt."
+  },
+  "OrderStatus": {
+    "reference": "Bestelling referentie",
+    "product": "Product",
+    "size": "Maat",
+    "amount": "Bedrag",
+    "name": "Naam",
+    "batchProgress": "Batch voortgang",
+    "viewProduct": "Bekijk productpagina",
+    "backToShop": "Terug naar winkel",
+    "status": {
+      "authorized": {
+        "label": "Voorbestelling bevestigd",
+        "message": "Je voorbestelling is bevestigd. Je kaart is geautoriseerd maar nog niet belast. Betaling wordt alleen geïnd als dit batch zijn minimum bereikt."
+      },
+      "captured": {
+        "label": "Betaling verwerkt",
+        "message": "Je betaling is verwerkt. Dit batch heeft zijn minimum bereikt en je bestelling gaat naar productie bij Gobik."
+      },
+      "cancelled": {
+        "label": "Voorbestelling geannuleerd",
+        "message": "Dit batch heeft zijn minimum niet bereikt voor de deadline. Je kaartautorisatie is vrijgegeven. Er zijn geen kosten gemaakt."
+      },
+      "failed": {
+        "label": "Betaling mislukt",
+        "message": "Er was een probleem met je betaling. Er zijn geen kosten gemaakt. Neem contact op als je vragen hebt."
+      }
+    }
+  },
+  "BatchProgress": {
+    "confirmed": "Bevestigd — gaat naar productie",
+    "failed": "Batch mislukt — autorisatie vrijgegeven",
+    "minimumReached": "Minimum bereikt — bevestiging volgt",
+    "oneMore": "Nog 1 bestelling nodig",
+    "moreNeeded": "Nog {count} bestellingen nodig",
+    "deadlinePassed": "Deadline verstreken",
+    "closesTomorrow": "Sluit morgen",
+    "closesInDays": "Sluit over {days} dagen",
+    "closesOn": "Sluit op {date}"
+  },
+  "SizePicker": {
+    "noSizes": "Geen maten beschikbaar.",
+    "preorder": "Voorbestellen",
+    "confirmed": "Bevestigd",
+    "closed": "Gesloten"
+  },
+  "Admin": {
+    "nav": {
+      "dashboard": "Dashboard",
+      "batches": "Batches",
+      "orders": "Bestellingen",
+      "logout": "Uitloggen"
+    },
+    "login": {
+      "label": "* Admin terminal *",
+      "title": "Welkom terug",
+      "subtitle": "Voer je wachtwoord in om de HCC backoffice te beheren — batches, bestellingen en events.",
+      "password": "Wachtwoord",
+      "submit": "Aanmelden",
+      "submitting": "Aanmelden…",
+      "error": "Ongeldig wachtwoord.",
+      "footnote": "Hombres Cycling Community · Members only",
+      "backToShop": "← Terug naar de site"
+    },
+    "dashboard": {
+      "title": "Dashboard",
+      "openBatches": "Open batches",
+      "openBatchesSub": "Voorbestellingen worden geaccepteerd",
+      "pending": "In afwachting",
+      "pendingSub": "Geautoriseerd, nog niet geïnd",
+      "captured": "Geïnd bedrag",
+      "capturedSub": "Succesvol verwerkt",
+      "byStatus": "Bestellingen per status",
+      "colStatus": "Status",
+      "colCount": "Aantal",
+      "statusAuthorized": "In afwachting (geautoriseerd)",
+      "statusCaptured": "Betaald",
+      "statusCancelled": "Geannuleerd",
+      "statusFailed": "Mislukt"
+    },
+    "batches": {
+      "title": "Batches",
+      "newBatch": "Nieuwe batch",
+      "empty": "Nog geen batches. Maak er een aan om te starten.",
+      "colProduct": "Product",
+      "colVariant": "Variant",
+      "colSize": "Maat",
+      "colPrice": "Prijs",
+      "colOrders": "Bestellingen",
+      "colDeadline": "Deadline",
+      "colStatus": "Status",
+      "colActions": "Acties",
+      "statusOpen": "Open",
+      "statusConfirmed": "Bevestigd",
+      "statusFailed": "Mislukt",
+      "deadlinePassed": "Verlopen",
+      "deadlineTomorrow": "Morgen",
+      "deadlineInDays": "Over {days} dagen"
+    },
+    "orders": {
+      "title": "Bestellingen ({count})",
+      "empty": "Nog geen bestellingen.",
+      "colCustomer": "Klant",
+      "colEmail": "E-mail",
+      "colProduct": "Product",
+      "colSize": "Maat",
+      "colAmount": "Bedrag",
+      "colStatus": "Status",
+      "colDate": "Datum",
+      "statusAuthorized": "In afwachting",
+      "statusCaptured": "Betaald",
+      "statusCancelled": "Geannuleerd",
+      "statusFailed": "Mislukt"
+    },
+    "batchDetail": {
+      "subtitle": "Batch detail",
+      "colPrice": "Prijs",
+      "colMinQty": "Min. aantal",
+      "colDeadline": "Deadline",
+      "colStatus": "Status",
+      "statusOpen": "Open",
+      "statusConfirmed": "Bevestigd",
+      "statusFailed": "Mislukt",
+      "orders": "Bestellingen ({count})",
+      "noOrders": "Nog geen bestellingen.",
+      "colName": "Naam",
+      "colEmail": "E-mail",
+      "colAmount": "Bedrag",
+      "statusAuthorized": "In afwachting",
+      "statusCaptured": "Betaald",
+      "statusCancelled": "Geannuleerd"
+    },
+    "newBatch": {
+      "title": "Nieuwe batch",
+      "product": "Product",
+      "variant": "Variant",
+      "size": "Maat",
+      "price": "Prijs (EUR)",
+      "deadline": "Deadline (max 6 dagen vanaf nu)",
+      "deadlineHint": "Stripe-autorisaties verlopen na 7 dagen — houd de deadline binnen 6 dagen.",
+      "selectProduct": "Kies een product…",
+      "selectVariant": "Kies een variant…",
+      "selectSize": "Kies een maat…",
+      "submit": "Batch aanmaken",
+      "submitting": "Aanmaken…",
+      "cancel": "Annuleren",
+      "invalidPrice": "Ongeldige prijs",
+      "createFailed": "Aanmaken mislukt"
+    },
+    "batchActions": {
+      "confirmPrompt": "Weet je zeker dat je deze batch wilt bevestigen?",
+      "failPrompt": "Weet je zeker dat je deze batch wilt laten mislukken?",
+      "confirm": "Bevestigen",
+      "fail": "Mislukken",
+      "partialFailure": "{count, plural, one {# betaling kon} other {# betalingen konden}} niet verwerkt worden. Dit wordt elk uur automatisch opnieuw geprobeerd — details in de logs."
+    },
+    "pagination": {
+      "previous": "Vorige",
+      "next": "Volgende",
+      "pageOf": "Pagina {page} van {totalPages}",
+      "itemSingular": "resultaat",
+      "itemPlural": "resultaten"
+    },
+    "events": {
+      "navLabel": "Events",
+      "title": "Events",
+      "newEvent": "Nieuw event",
+      "empty": "Nog geen events. Maak er een aan om te starten.",
+      "colDate": "Datum",
+      "colTitle": "Titel",
+      "colType": "Type",
+      "colDistances": "Afstanden",
+      "colTentative": "Voorbehoud",
+      "colActions": "Acties",
+      "typeCyclo": "Cyclo",
+      "typeRace": "Race",
+      "typeRun": "Loop",
+      "edit": "Bewerken",
+      "delete": "Verwijderen",
+      "deletePrompt": "Weet je zeker dat je dit event wilt verwijderen?",
+      "yes": "Ja",
+      "no": "Nee"
+    },
+    "eventForm": {
+      "createTitle": "Nieuw event",
+      "editTitle": "Event bewerken",
+      "labelTitle": "Titel",
+      "placeholderTitle": "bv. Kuurne-Brussel-Kuurne",
+      "labelDate": "Datum",
+      "labelType": "Type",
+      "labelDistances": "Afstanden",
+      "placeholderDistances": "bv. 85km / 110km / 140km",
+      "distancesHint": "Eén of meerdere afstanden, gescheiden door /",
+      "labelDescription": "Beschrijving (optioneel)",
+      "labelTentative": "Onder voorbehoud",
+      "tentativeHint": "Markeer dit event met * (bv. wanneer de groep op reis is)",
+      "submitCreate": "Event aanmaken",
+      "submitUpdate": "Wijzigingen opslaan",
+      "submitting": "Bezig…",
+      "cancel": "Annuleren",
+      "titleRequired": "Titel is verplicht",
+      "dateRequired": "Datum is verplicht",
+      "createFailed": "Aanmaken mislukt",
+      "updateFailed": "Bijwerken mislukt"
+    }
+  },
+  "ProductCard": {
+    "sizesOpen": "{count, plural, one {# maat open} other {# maten open}}",
+    "from": "Vanaf",
+    "noBatches": "Geen open batches"
+  },
+  "NotFound": {
+    "code": "404",
+    "title": "Pagina niet gevonden",
+    "description": "De pagina die je zoekt bestaat niet.",
+    "back": "← Terug naar winkel"
+  },
+  "Notices": {
+    "confirmFailed": "We konden je bestelling niet bevestigen. Werd er toch een bedrag op je kaart gereserveerd? Neem dan contact met ons op, dan zoeken we het uit.",
+    "batchClosed": "Deze batch sloot terwijl je aan het betalen was. Je reservatie is vrijgegeven, er wordt niets aangerekend.",
+    "paymentFailed": "Je betaling werd niet geautoriseerd. Er is niets aangerekend — probeer het gerust opnieuw.",
+    "checkoutBatchClosed": "Deze batch is intussen gesloten, je kan er niet meer voor bestellen. Er is niets aangerekend.",
+    "checkoutFailed": "Er ging iets mis bij het voorbereiden van je betaling. Er is niets aangerekend — probeer het opnieuw."
+  }
+}
