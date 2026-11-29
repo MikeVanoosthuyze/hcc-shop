@@ -10,8 +10,13 @@
 //    around the Stripe calls. When a Stripe call fails, the PaymentIntent's
 //    real state decides what is stored; anything still unresolved stays
 //    'authorized' and is retried by the cron (processExpiredBatches).
+// 3. Refund the fee surplus: customers pay a price that covers the Stripe fee
+//    of the most expensive card (lib/pricing.ts). After capture, the fee
+//    Stripe actually charged is known, and everything above it and the
+//    selling price is refunded. Also retried by the cron until done.
 
-import { and, eq } from 'drizzle-orm'
+import { and, eq, isNull } from 'drizzle-orm'
+import type Stripe from 'stripe'
 import { db } from '@/lib/db'
 import { batches, orders, ALLOWED_SIZES } from '@/lib/db/schema'
 import {
@@ -21,11 +26,17 @@ import {
 } from '@/lib/db/queries'
 import type { Batch, Order, OrderStatus } from '@/lib/db/schema'
 import { stripe } from '@/lib/stripe'
+import { feeSurplus, shopPrice } from '@/lib/pricing'
+
+/** Marks our own surplus refunds, so a retry never refunds twice */
+const FEE_SURPLUS_REFUND = 'stripe_fee_surplus'
 
 export type SettleResult = {
   /** Orders captured or released in this run */
   settled: number
-  /** Orders that could not be settled — left 'authorized' for a retry */
+  /** Captured orders whose fee surplus was refunded (or had none) in this run */
+  refunded: number
+  /** Captures, releases or refunds that failed — retried by the cron */
   errors: number
 }
 
@@ -86,22 +97,84 @@ async function settleOrder(order: Order, batchStatus: DecidedStatus): Promise<bo
 }
 
 /**
+ * Refunds what the customer paid above the selling price and the fee Stripe
+ * actually charged for their card. Returns true when done (also when there was
+ * nothing to refund), false when it needs a retry. Never refunds twice: the
+ * refund is tagged, and a retry first looks for an earlier one.
+ * Exported for testing against Stripe test mode; settleBatchOrders calls it.
+ */
+export async function refundFeeSurplus(order: Order, sellingPrice: number): Promise<boolean> {
+  const piId = order.stripePaymentIntentId
+
+  try {
+    const paymentIntent = await stripe.paymentIntents.retrieve(piId, {
+      expand: ['latest_charge.balance_transaction'],
+    })
+    const charge = paymentIntent.latest_charge as Stripe.Charge | null
+    const txn = charge?.balance_transaction as Stripe.BalanceTransaction | string | null | undefined
+
+    if (paymentIntent.status !== 'succeeded' || !charge || !txn || typeof txn === 'string') {
+      console.error(`[batches] Order ${order.id} (${piId}) has no captured payment with a fee yet — will retry`)
+      return false
+    }
+    if (txn.currency !== 'eur') {
+      throw new Error(`Unexpected payout currency: ${txn.currency}`)
+    }
+
+    let refund = 0
+    // Anything refunded already: ours from an attempt whose DB update failed,
+    // or a manual refund from the Stripe dashboard
+    const earlier =
+      charge.amount_refunded > 0
+        ? (await stripe.refunds.list({ payment_intent: piId, limit: 100 })).data.find(
+            r => r.metadata?.purpose === FEE_SURPLUS_REFUND && r.status !== 'failed' && r.status !== 'canceled'
+          )
+        : undefined
+
+    if (earlier) {
+      refund = earlier.amount
+    } else {
+      const left = charge.amount_captured - charge.amount_refunded
+      refund = Math.min(feeSurplus(charge.amount_captured, sellingPrice, txn.fee), left)
+      if (refund > 0) {
+        await stripe.refunds.create(
+          { payment_intent: piId, amount: refund, metadata: { purpose: FEE_SURPLUS_REFUND, orderId: order.id } },
+          { idempotencyKey: `fee-surplus-${order.id}` }
+        )
+      } else {
+        refund = 0
+      }
+    }
+
+    await db
+      .update(orders)
+      .set({ stripeFee: txn.fee, feeRefund: refund })
+      .where(and(eq(orders.id, order.id), isNull(orders.feeRefund)))
+    return true
+  } catch (err) {
+    console.error(`[batches] Could not refund the fee surplus of order ${order.id} (${piId}) — will retry:`, err)
+    return false
+  }
+}
+
+/**
  * Captures (confirmed batch) or releases (failed batch) every order that is
- * still 'authorized'. Safe to call repeatedly and concurrently.
+ * still 'authorized', then refunds the fee surplus of the captured orders.
+ * Safe to call repeatedly and concurrently.
  */
 export async function settleBatchOrders(batchId: string): Promise<SettleResult> {
   const batch = await db.query.batches.findFirst({
     where: (batches, { eq }) => eq(batches.id, batchId),
   })
   if (!batch) throw new Error(`Batch not found: ${batchId}`)
-  if (batch.status === 'open') return { settled: 0, errors: 0 }
+  if (batch.status === 'open') return { settled: 0, refunded: 0, errors: 0 }
 
   const authorizedOrders = await db
     .select()
     .from(orders)
     .where(and(eq(orders.batchId, batchId), eq(orders.status, 'authorized')))
 
-  const result: SettleResult = { settled: 0, errors: 0 }
+  const result: SettleResult = { settled: 0, refunded: 0, errors: 0 }
 
   for (const order of authorizedOrders) {
     try {
@@ -112,6 +185,20 @@ export async function settleBatchOrders(batchId: string): Promise<SettleResult> 
       console.error(`[batches] Failed to settle order ${order.id}:`, err)
       result.errors++
     }
+  }
+
+  // Batches from before fee refunds existed have no selling price
+  const sellingPrice = batch.sellingPrice
+  if (batch.status === 'confirmed' && sellingPrice !== null) {
+    const toRefund = await db
+      .select()
+      .from(orders)
+      .where(and(eq(orders.batchId, batchId), eq(orders.status, 'captured'), isNull(orders.feeRefund)))
+
+    // In parallel: the customer whose order completed the batch is waiting
+    const done = await Promise.all(toRefund.map(order => refundFeeSurplus(order, sellingPrice)))
+    result.refunded += done.filter(Boolean).length
+    result.errors += done.filter(ok => !ok).length
   }
 
   return result
@@ -188,6 +275,8 @@ export type ProcessBatchesResult = {
   failed: number
   /** Orders settled by retrying earlier decided batches */
   retried: number
+  /** Fee surpluses refunded (or found to be zero) */
+  refunded: number
   /** Batches or orders that still need attention (retried next run) */
   errors: number
 }
@@ -198,7 +287,7 @@ export type ProcessBatchesResult = {
  * blocks the others.
  */
 export async function processExpiredBatches(): Promise<ProcessBatchesResult> {
-  const result: ProcessBatchesResult = { confirmed: 0, failed: 0, retried: 0, errors: 0 }
+  const result: ProcessBatchesResult = { confirmed: 0, failed: 0, retried: 0, refunded: 0, errors: 0 }
   const decidedThisRun = new Set<string>()
 
   for (const batch of await getOpenExpiredBatches()) {
@@ -212,6 +301,7 @@ export async function processExpiredBatches(): Promise<ProcessBatchesResult> {
 
       if (orderCount >= batch.minQuantity) result.confirmed++
       else result.failed++
+      result.refunded += settle.refunded
       result.errors += settle.errors
     } catch (err) {
       console.error(`[batches] Failed to process expired batch ${batch.id}:`, err)
@@ -220,13 +310,15 @@ export async function processExpiredBatches(): Promise<ProcessBatchesResult> {
   }
 
   // Batches decided in an earlier run (or by a customer request / the admin)
-  // that still have authorized orders. Batches just handled above are left
-  // for the next run, so a failing order is tried once per run.
+  // that still have authorized orders or fee surpluses to refund. Batches
+  // just handled above are left for the next run, so a failing order is
+  // tried once per run.
   for (const batchId of await getUnsettledBatchIds()) {
     if (decidedThisRun.has(batchId)) continue
     try {
       const settle = await settleBatchOrders(batchId)
       result.retried += settle.settled
+      result.refunded += settle.refunded
       result.errors += settle.errors
     } catch (err) {
       console.error(`[batches] Failed to retry batch ${batchId}:`, err)
@@ -240,7 +332,8 @@ export async function processExpiredBatches(): Promise<ProcessBatchesResult> {
 export type CreateBatchInput = {
   variantId: string
   size: string
-  price: number
+  /** What HCC must receive per item, in euro-cents; the shop price is derived from it */
+  sellingPrice: number
   minQuantity?: number
   deadline: Date
 }
@@ -250,8 +343,8 @@ export async function createBatch(input: CreateBatchInput): Promise<Batch> {
     throw new Error(`Invalid size: ${input.size}`)
   }
 
-  if (!Number.isInteger(input.price) || input.price <= 0) {
-    throw new Error('Price must be a positive amount in cents')
+  if (!Number.isInteger(input.sellingPrice) || input.sellingPrice <= 0) {
+    throw new Error('Selling price must be a positive amount in cents')
   }
 
   const minQuantity = input.minQuantity ?? 5
@@ -274,7 +367,8 @@ export async function createBatch(input: CreateBatchInput): Promise<Batch> {
     .values({
       variantId: input.variantId,
       size: input.size,
-      price: input.price,
+      price: shopPrice(input.sellingPrice),
+      sellingPrice: input.sellingPrice,
       minQuantity,
       deadline: input.deadline,
       status: 'open',

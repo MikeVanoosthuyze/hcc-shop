@@ -18,6 +18,9 @@ export const products = pgTable('products', {
   collection: text('collection').notNull().default('og'),
   // Order within the collection (lower first)
   sortOrder: integer('sort_order').notNull().default(0),
+  // Default selling price in euro-cents: what HCC must receive per item.
+  // Pre-fills the admin "new batch" form; what counts is the batch's own.
+  defaultSellingPrice: integer('default_price'),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
 })
 
@@ -37,7 +40,13 @@ export const batches = pgTable('batches', {
     .notNull()
     .references(() => productVariants.id, { onDelete: 'cascade' }),
   size: text('size').notNull(),
+  // What the customer pays up front (euro-cents): sellingPrice plus the
+  // Stripe fee of the most expensive card (lib/pricing.ts)
   price: integer('price').notNull(),
+  // What HCC must receive per item. After capture, whatever is left above
+  // this and the actual Stripe fee is refunded. Null on batches created
+  // before fee refunds existed: those are never refunded.
+  sellingPrice: integer('selling_price'),
   minQuantity: integer('min_quantity').notNull().default(5),
   deadline: timestamp('deadline', { withTimezone: true }).notNull(),
   status: batchStatusEnum('status').notNull().default('open'),
@@ -65,6 +74,10 @@ export const orders = pgTable('orders', {
   customerName: text('customer_name').notNull(),
   customerEmail: text('customer_email').notNull(),
   amount: integer('amount').notNull(),
+  // Set after capture: the fee Stripe actually charged, and the surplus
+  // refunded to the customer (0 = nothing to refund). Null = not done yet.
+  stripeFee: integer('stripe_fee'),
+  feeRefund: integer('fee_refund'),
   stripePaymentIntentId: text('stripe_payment_intent_id').notNull().unique(),
   status: orderStatusEnum('status').notNull().default('authorized'),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),

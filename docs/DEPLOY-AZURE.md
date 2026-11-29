@@ -268,9 +268,25 @@ noodrem in de resource group `hcc-shop`:
 - **Productfoto's:** zet ze in `product-images/<product-slug>/<kleur>.jpg`
   (niet in git, bv. `product-images/afong-bib-shorts/clay.jpg`) en draai
   `pnpm products:images`. Ze komen in de Supabase-bucket `products`.
-- **Prijzen** horen niet bij de catalogus: je kiest ze per bestelronde bij
-  **Admin → Batches → Nieuwe batch**, net als het minimumaantal (standaard 5,
-  zoals Gobik vraagt).
+- **Prijzen: HCC maakt geen winst en geen verlies.** In `scripts/seed.ts`
+  staat bij elk product de verkoopprijs: wat HCC per stuk moet ontvangen (bv.
+  `defaultSellingPrice: 7000` voor €70). Die wordt vooraf ingevuld bij
+  **Admin → Batches → Nieuwe batch**, waar je hem per bestelronde nog kan
+  aanpassen. Daar kies je ook het minimumaantal (standaard 5, zoals Gobik
+  vraagt).
+  - Stripe rekent per kaart iets anders: gewone Europese kaart 1,5%, Britse
+    kaart 2,5%, zakelijke Europese kaart 2,8%, niet-Europese kaart 3,15%,
+    telkens + €0,25. In België mag je geen toeslag vragen voor een duurdere
+    kaart, dus iedereen betaalt dezelfde **shopprijs**: de verkoopprijs plus de
+    kosten van de duurste kaart (€70 wordt €72,54).
+  - Zodra de batch bevestigd is en de kaarten afgeschreven zijn, leest de site
+    per bestelling wat Stripe echt aanrekende en **stort hij het teveel
+    automatisch terug** (bij een gewone Europese kaart €1,20 op €72,54). HCC
+    houdt zo precies de verkoopprijs over. Lukt een terugstorting niet meteen,
+    dan probeert de cron het elk uur opnieuw; dubbel terugstorten kan niet.
+  - In **Admin → Batches → (batch)** zie je per bestelling de Stripe-kosten en
+    wat er teruggestort is. De klant ziet het op zijn bestelpagina.
+  - De tarieven staan in `lib/pricing.ts`. Verandert Stripe ze, pas ze daar aan.
 - `pnpm db:seed:demo` maakt **nep**-bestellingen voor een aparte testdatabase en
   weigert te draaien zonder `ALLOW_DEMO_SEED=yes`. Nooit op productie.
 

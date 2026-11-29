@@ -1,4 +1,4 @@
-import { count, sum, inArray, eq, and, lt, gte, asc } from 'drizzle-orm'
+import { count, sum, inArray, eq, and, or, lt, gte, asc, isNull, isNotNull, sql } from 'drizzle-orm'
 import { db } from './index'
 import { batches, orders, events } from './schema'
 import type { Batch, OrderStatus } from './schema'
@@ -138,8 +138,9 @@ export async function getOpenExpiredBatches(): Promise<Batch[]> {
 
 /**
  * Batches that are already decided (confirmed/failed) but still have orders
- * in 'authorized': a capture/cancel failed earlier, or an order was saved
- * just as the batch closed. The cron retries these.
+ * in 'authorized' (a capture/cancel failed earlier, or an order was saved
+ * just as the batch closed), or captured orders whose fee surplus has not
+ * been refunded yet. The cron retries these.
  */
 export async function getUnsettledBatchIds(): Promise<string[]> {
   const rows = await db
@@ -147,9 +148,17 @@ export async function getUnsettledBatchIds(): Promise<string[]> {
     .from(batches)
     .innerJoin(orders, eq(orders.batchId, batches.id))
     .where(
-      and(
-        inArray(batches.status, ['confirmed', 'failed']),
-        eq(orders.status, 'authorized')
+      or(
+        and(
+          inArray(batches.status, ['confirmed', 'failed']),
+          eq(orders.status, 'authorized')
+        ),
+        and(
+          eq(batches.status, 'confirmed'),
+          isNotNull(batches.sellingPrice),
+          eq(orders.status, 'captured'),
+          isNull(orders.feeRefund)
+        )
       )
     )
   return rows.map(r => r.id)
@@ -220,8 +229,10 @@ export async function getAdminStats() {
     .from(orders)
     .where(eq(orders.status, 'authorized'))
 
+  // What customers actually paid: the captured amount minus the refunded
+  // fee surplus
   const capturedTotal = await db
-    .select({ total: sum(orders.amount) })
+    .select({ total: sum(sql<number>`${orders.amount} - coalesce(${orders.feeRefund}, 0)`) })
     .from(orders)
     .where(eq(orders.status, 'captured'))
 

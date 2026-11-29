@@ -115,7 +115,8 @@
     "title": "Complete your reservation",
     "size": "Size",
     "price": "Price",
-    "disclaimer": "Your card is authorized now but only charged when this batch reaches its minimum. No charge if it doesn't."
+    "disclaimer": "Your card is authorized now but only charged when this batch reaches its minimum. No charge if it doesn't.",
+    "feeNote": "Includes the Stripe fee of the most expensive card. Once the batch is confirmed, we automatically refund whatever Stripe charges less: {refund} with a standard European debit or credit card. HCC makes no profit on your order."
   },
   "OrderStatus": {
     "reference": "Order reference",
@@ -126,6 +127,7 @@
     "batchProgress": "Batch progress",
     "viewProduct": "View product page",
     "backToShop": "Back to shop",
+    "feeRefunded": "{charged} charged, {refund} refunded (transaction fee surplus)",
     "status": {
       "authorized": {
         "label": "Pre-order confirmed",
@@ -232,7 +234,8 @@
     },
     "batchDetail": {
       "subtitle": "Batch detail",
-      "colPrice": "Price",
+      "colPrice": "Shop price",
+      "colSellingPrice": "Selling price",
       "colMinQty": "Min. qty",
       "colDeadline": "Deadline",
       "colStatus": "Status",
@@ -244,6 +247,8 @@
       "colName": "Name",
       "colEmail": "Email",
       "colAmount": "Amount",
+      "colFee": "Stripe fee",
+      "colRefund": "Refunded",
       "statusAuthorized": "Pending",
       "statusCaptured": "Captured",
       "statusCancelled": "Cancelled"
@@ -253,7 +258,9 @@
       "product": "Product",
       "variant": "Variant",
       "size": "Size",
-      "price": "Price (EUR)",
+      "sellingPrice": "Selling price (EUR)",
+      "sellingPriceHint": "What HCC must receive per item, before Stripe fees. Pre-filled with the product's price; you can change it.",
+      "shopPriceHint": "Shop price: {shopPrice} (selling price + Stripe fee of the most expensive card). After confirmation the surplus is refunded automatically: {refund} with a standard European card.",
       "deadline": "Deadline (max 6 days from now)",
       "deadlineHint": "Stripe card authorizations expire after 7 days — keep deadline within 6 days.",
       "selectProduct": "Select product…",

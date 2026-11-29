@@ -36,6 +36,20 @@
       "when": 1795978675844,
       "tag": "0004_productive_mole_man",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795985112750,
+      "tag": "0005_calm_shatterstar",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795987074222,
+      "tag": "0006_sturdy_human_torch",
+      "breakpoints": true
     }
   ]
 }

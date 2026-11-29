@@ -115,7 +115,8 @@
     "title": "Bevestig je reservatie",
     "size": "Maat",
     "price": "Prijs",
-    "disclaimer": "Je kaart wordt nu geautoriseerd maar alleen belast als dit batch zijn minimum bereikt. Geen kosten als het minimum niet bereikt wordt."
+    "disclaimer": "Je kaart wordt nu geautoriseerd maar alleen belast als dit batch zijn minimum bereikt. Geen kosten als het minimum niet bereikt wordt.",
+    "feeNote": "Inclusief de Stripe-kosten van de duurste kaart. Zodra de batch bevestigd is, storten we automatisch terug wat Stripe minder aanrekent: met een gewone Europese bank- of kredietkaart krijg je {refund} terug. HCC maakt geen winst op je bestelling."
   },
   "OrderStatus": {
     "reference": "Bestelling referentie",
@@ -126,6 +127,7 @@
     "batchProgress": "Batch voortgang",
     "viewProduct": "Bekijk productpagina",
     "backToShop": "Terug naar winkel",
+    "feeRefunded": "{charged} afgeschreven, {refund} teruggestort (overschot transactiekosten)",
     "status": {
       "authorized": {
         "label": "Voorbestelling bevestigd",
@@ -232,7 +234,8 @@
     },
     "batchDetail": {
       "subtitle": "Batch detail",
-      "colPrice": "Prijs",
+      "colPrice": "Prijs in de shop",
+      "colSellingPrice": "Verkoopprijs",
       "colMinQty": "Min. aantal",
       "colDeadline": "Deadline",
       "colStatus": "Status",
@@ -244,6 +247,8 @@
       "colName": "Naam",
       "colEmail": "E-mail",
       "colAmount": "Bedrag",
+      "colFee": "Stripe-kosten",
+      "colRefund": "Teruggestort",
       "statusAuthorized": "In afwachting",
       "statusCaptured": "Betaald",
       "statusCancelled": "Geannuleerd"
@@ -253,7 +258,9 @@
       "product": "Product",
       "variant": "Variant",
       "size": "Maat",
-      "price": "Prijs (EUR)",
+      "sellingPrice": "Verkoopprijs (EUR)",
+      "sellingPriceHint": "Wat HCC per stuk moet ontvangen, zonder Stripe-kosten. Ingevuld met de prijs van het product; je kan hem aanpassen.",
+      "shopPriceHint": "Prijs in de shop: {shopPrice} (verkoopprijs + Stripe-kosten van de duurste kaart). Na de bevestiging wordt het teveel automatisch teruggestort: met een gewone Europese kaart {refund}.",
       "deadline": "Deadline (max 6 dagen vanaf nu)",
       "deadlineHint": "Stripe-autorisaties verlopen na 7 dagen — houd de deadline binnen 6 dagen.",
       "selectProduct": "Kies een product…",
