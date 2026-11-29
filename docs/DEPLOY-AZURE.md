@@ -145,13 +145,29 @@ naar de logs; ontbreekt een variabele, dan staat dat er letterlijk.
 
 ## 7. Batches elk uur laten verwerken
 
-GitHub → **Settings → Secrets and variables → Actions**:
+Twee oproepen naar `/api/cron/batches`; dubbel aanroepen kan geen kwaad.
+
+**Hoofdtrigger: Azure Container Apps Job `hcc-shop-cron`** (gratis tegoed).
+Elk uur om :07 (UTC) roept een klein curl-image (`quay.io/curl/curl`) de shop
+aan met het geheim `cron-secret`. Een run is alleen "Succeeded" als de shop
+`"ok":true` antwoordt.
+
+- Overzicht: `az containerapp job execution list --name hcc-shop-cron --resource-group hcc-shop -o table`
+- Handmatig starten: `az containerapp job start --name hcc-shop-cron --resource-group hcc-shop`
+- Wijzig je ooit `CRON_SECRET`, zet dan dezelfde waarde in de container app,
+  in deze job (`az containerapp job secret set ... --secrets cron-secret=...`)
+  en in GitHub.
+
+**Reserve: GitHub Actions** (`.github/workflows/process-batches.yml`). GitHub
+voert geplande workflows met vertraging uit (in de praktijk om de 8–9 uur),
+maar mailt je wel als een run mislukt. GitHub → **Settings → Secrets and
+variables → Actions**:
 
 - **Secret** `CRON_SECRET`: dezelfde waarde als in stap 6
 - **Variable** `APP_URL`: `https://<adres uit stap 6>` (zonder `/` op het einde)
 
-Test: **Actions → Process batches → Run workflow**. Een groene run betekent dat
-alles werkt. Mislukt een run later, dan mailt GitHub je.
+Test: **Actions → Process batches → Run workflow**. Een groene run zonder
+waarschuwing betekent dat alles werkt.
 
 ## 8. Automatisch uitrollen vanuit GitHub
 

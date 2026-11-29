@@ -1,10 +1,11 @@
 # Processes batches every hour: decides expired batches (capture or release
 # the card holds) and retries payments that failed earlier.
 #
-# The app runs on Azure Container Apps and scales to zero when idle, so this
-# free hourly call is what triggers the work (the first call after a quiet
-# period also wakes the app, which takes a few seconds). The endpoint is
-# idempotent, so overlapping or repeated runs are harmless.
+# This is the BACKUP trigger. The primary one is the Azure Container Apps Job
+# "hcc-shop-cron", which calls the same endpoint every hour on time; GitHub
+# delays scheduled workflows (in practice every 8-9 hours), but it emails you
+# when a run fails. The endpoint is idempotent, so overlapping or repeated
+# runs are harmless. A call after a quiet period also wakes the app.
 #
 # Setup — GitHub repo → Settings → Secrets and variables → Actions
 # (see docs/DEPLOY-AZURE.md):
