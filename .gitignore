@@ -146,3 +146,5 @@ vite.config.ts.timestamp-*
 /public/images/**/*.jpg
 /public/images/**/*.jpeg
 /public/photos/
+# Product image sources (uploaded to Supabase with `pnpm products:images`)
+/product-images/

@@ -11,8 +11,10 @@
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
     "db:seed": "tsx scripts/seed.ts",
+    "db:seed:demo": "tsx scripts/seed-demo.ts",
     "photos:build": "tsx scripts/photos.ts build",
-    "photos:upload": "tsx scripts/photos.ts upload"
+    "photos:upload": "tsx scripts/photos.ts upload",
+    "products:images": "tsx scripts/product-images.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.4.1",

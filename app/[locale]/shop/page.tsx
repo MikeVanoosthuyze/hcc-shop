@@ -3,21 +3,27 @@ import { getTranslations } from 'next-intl/server'
 import { getProducts } from '@/lib/db/queries'
 import { ProductCard } from '@/components/shop/ProductCard'
 import { ErrorNotice } from '@/components/shop/ErrorNotice'
-import { isBatchActive } from '@/lib/utils'
+import { COLLECTIONS, isCollectionId, type CollectionId } from '@/lib/collections'
 
 export const revalidate = 60
 
 export default async function ShopPage() {
-  const t = await getTranslations('Home')
-  const productsWithVariants = await getProducts()
-  // Flatten to variant-level cards, active batches first
-  const allVariantCards = productsWithVariants.flatMap(product =>
-    product.variants.map(variant => ({ product, variant, active: variant.batches.some(isBatchActive) }))
-  )
-  const productsToShow = [
-    ...allVariantCards.filter(c => c.active),
-    ...allVariantCards.filter(c => !c.active),
-  ]
+  const [t, tCollections] = await Promise.all([
+    getTranslations('Home'),
+    getTranslations('Shop.collections'),
+  ])
+  const products = await getProducts()
+
+  // One block per collection (newest first); within a block the catalog order
+  // (products.sortOrder) with one card per variant. Unknown ids fall back to
+  // the last collection so a product is never silently hidden.
+  const fallback: CollectionId = COLLECTIONS[COLLECTIONS.length - 1]
+  const sections = COLLECTIONS.map(id => ({
+    id,
+    cards: products
+      .filter(product => (isCollectionId(product.collection) ? product.collection : fallback) === id)
+      .flatMap(product => product.variants.map(variant => ({ product, variant }))),
+  })).filter(section => section.cards.length > 0)
 
   return (
     <main className="min-h-screen bg-hcc-bg">
@@ -39,7 +45,7 @@ export default async function ShopPage() {
           </p>
         </div>
 
-        {productsToShow.length === 0 ? (
+        {sections.length === 0 ? (
           <div className="text-center py-24">
             <p className="text-hcc-muted uppercase tracking-widest text-sm">
               {t('empty')}
@@ -49,13 +55,27 @@ export default async function ShopPage() {
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {productsToShow.map(({ product, variant }) => (
-              <ProductCard
-                key={variant.id}
-                product={product}
-                variant={variant}
-              />
+          <div className="space-y-20">
+            {sections.map(section => (
+              <section key={section.id} id={section.id} aria-labelledby={`collection-${section.id}`}>
+                <div className="mb-8">
+                  <p className="hcc-label mb-2 text-hcc-accent">{tCollections(`${section.id}.label`)}</p>
+                  <h2
+                    id={`collection-${section.id}`}
+                    className="text-2xl md:text-3xl font-bold uppercase tracking-widest text-hcc-text"
+                  >
+                    {tCollections(`${section.id}.title`)}
+                  </h2>
+                  <p className="mt-3 text-sm text-hcc-muted max-w-xl leading-relaxed">
+                    {tCollections(`${section.id}.description`)}
+                  </p>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {section.cards.map(({ product, variant }) => (
+                    <ProductCard key={variant.id} product={product} variant={variant} />
+                  ))}
+                </div>
+              </section>
             ))}
           </div>
         )}

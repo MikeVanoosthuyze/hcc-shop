@@ -56,7 +56,8 @@
     "todayCta": "Bekijk rit",
     "typeCyclo": "Cyclo",
     "typeRace": "Koers",
-    "typeRun": "Loop"
+    "typeRun": "Loop",
+    "typeTriathlon": "Triatlon"
   },
   "Calendar": {
     "label": "Seizoen 2026",
@@ -68,6 +69,7 @@
     "typeCyclo": "Cyclo",
     "typeRace": "Race",
     "typeRun": "Loop",
+    "typeTriathlon": "Triatlon",
     "tentativeNote": "* Een groot deel van onze groep is op reis, dus deze cyclo's staan onder voorbehoud.",
     "tentativeBadge": "Onder voorbehoud",
     "pastEvents": "Voorbije events",
@@ -81,11 +83,25 @@
     "label": "Taal"
   },
   "Home": {
-    "collection": "Hombres Cycling Community — 2025 Collectie",
+    "collection": "Hombres Cycling Community",
     "title": "Voorbestellingen",
     "description": "Kies een maat, autoriseer je kaart en je bestelling is geplaatst. Betaling wordt alleen geïnd wanneer de batch zijn minimum bereikt.",
     "empty": "Geen voorbestellingen open.",
     "emptySubtext": "Kom later terug of volg ons voor updates."
+  },
+  "Shop": {
+    "collections": {
+      "afong": {
+        "label": "Nieuw — 2027",
+        "title": "AFONG — HCC Racing Department",
+        "description": "De racecollectie voor 2027. De prijzen zijn inclusief een meerprijs ten voordele van Baief vzw."
+      },
+      "og": {
+        "label": "De originele lijn",
+        "title": "OG Collectie",
+        "description": "De collectie waar het allemaal mee begon."
+      }
+    }
   },
   "Product": {
     "back": "← Alle voorbestellingen",
@@ -247,7 +263,10 @@
       "submitting": "Aanmaken…",
       "cancel": "Annuleren",
       "invalidPrice": "Ongeldige prijs",
-      "createFailed": "Aanmaken mislukt"
+      "createFailed": "Aanmaken mislukt",
+      "minQuantity": "Minimum aantal",
+      "minQuantityHint": "Gobik produceert vanaf 5 stuks per maat. Gebruik minder alleen voor artikelen zonder die minimumbestelling, zoals decals.",
+      "invalidMinQuantity": "Het minimum moet een geheel getal tussen 1 en 100 zijn"
     },
     "batchActions": {
       "confirmPrompt": "Weet je zeker dat je deze batch wilt bevestigen?",
@@ -277,6 +296,7 @@
       "typeCyclo": "Cyclo",
       "typeRace": "Race",
       "typeRun": "Loop",
+      "typeTriathlon": "Triatlon",
       "edit": "Bewerken",
       "delete": "Verwijderen",
       "deletePrompt": "Weet je zeker dat je dit event wilt verwijderen?",

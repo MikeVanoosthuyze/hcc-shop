@@ -250,6 +250,15 @@ export async function createBatch(input: CreateBatchInput): Promise<Batch> {
     throw new Error(`Invalid size: ${input.size}`)
   }
 
+  if (!Number.isInteger(input.price) || input.price <= 0) {
+    throw new Error('Price must be a positive amount in cents')
+  }
+
+  const minQuantity = input.minQuantity ?? 5
+  if (!Number.isInteger(minQuantity) || minQuantity < 1 || minQuantity > 100) {
+    throw new Error('Minimum quantity must be a whole number between 1 and 100')
+  }
+
   if (input.deadline <= new Date()) {
     throw new Error('Deadline must be in the future')
   }
@@ -266,7 +275,7 @@ export async function createBatch(input: CreateBatchInput): Promise<Batch> {
       variantId: input.variantId,
       size: input.size,
       price: input.price,
-      minQuantity: input.minQuantity ?? 5,
+      minQuantity,
       deadline: input.deadline,
       status: 'open',
     })

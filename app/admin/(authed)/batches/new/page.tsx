@@ -17,6 +17,7 @@ export default function CreateBatchPage() {
   const [selectedVariantId, setSelectedVariantId] = useState('')
   const [size, setSize] = useState('')
   const [priceEur, setPriceEur] = useState('')
+  const [minQuantity, setMinQuantity] = useState('5')
   const [deadline, setDeadline] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
@@ -41,10 +42,16 @@ export default function CreateBatchPage() {
       const priceCents = Math.round(parseFloat(priceEur) * 100)
       if (isNaN(priceCents) || priceCents <= 0) throw new Error(t('invalidPrice'))
 
+      const minimum = Number(minQuantity)
+      if (!Number.isInteger(minimum) || minimum < 1 || minimum > 100) {
+        throw new Error(t('invalidMinQuantity'))
+      }
+
       await createBatch({
         variantId: selectedVariantId,
         size,
         price: priceCents,
+        minQuantity: minimum,
         deadline: new Date(deadline),
       })
 
@@ -111,6 +118,16 @@ export default function CreateBatchPage() {
             placeholder="51.00"
             className="bg-[#141414] border-[#2a2a2a] text-[#f5f5f5]"
           />
+        </div>
+
+        <div className="space-y-1.5">
+          <Label className="text-xs uppercase tracking-widest text-hcc-muted">{t('minQuantity')}</Label>
+          <Input
+            type="number" step="1" min="1" max="100" required
+            value={minQuantity} onChange={e => setMinQuantity(e.target.value)}
+            className="bg-[#141414] border-[#2a2a2a] text-[#f5f5f5]"
+          />
+          <p className="text-xs text-[#888888]">{t('minQuantityHint')}</p>
         </div>
 
         <div className="space-y-1.5">

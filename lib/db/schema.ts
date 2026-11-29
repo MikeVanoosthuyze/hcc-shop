@@ -14,6 +14,10 @@ export const products = pgTable('products', {
   name: text('name').notNull(),
   slug: text('slug').notNull().unique(),
   description: text('description'),
+  // Which collection block the product appears in (see lib/collections.ts)
+  collection: text('collection').notNull().default('og'),
+  // Order within the collection (lower first)
+  sortOrder: integer('sort_order').notNull().default(0),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
 })
 
@@ -40,7 +44,7 @@ export const batches = pgTable('batches', {
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
 })
 
-export const eventTypeEnum = pgEnum('event_type', ['cyclo', 'race', 'run'])
+export const eventTypeEnum = pgEnum('event_type', ['cyclo', 'race', 'run', 'triathlon'])
 
 export const events = pgTable('events', {
   id: uuid('id').primaryKey().defaultRandom(),
@@ -95,11 +99,23 @@ export const schema = {
   eventTypeEnum,
 }
 
+// In display order. 'One size' is for items without sizes (decals, accessories).
+export const ONE_SIZE = 'One size'
+
 export const ALLOWED_SIZES = [
-  '3XS', '2XS', 'XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL',
+  '3XS', '2XS', 'XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', ONE_SIZE,
 ] as const
 
 export type Size = typeof ALLOWED_SIZES[number]
+
+/** Sorts sizes in display order (XS before S before M ...); unknown sizes last. */
+export function compareSizes(a: string, b: string): number {
+  const rank = (s: string) => {
+    const i = (ALLOWED_SIZES as readonly string[]).indexOf(s)
+    return i === -1 ? ALLOWED_SIZES.length : i
+  }
+  return rank(a) - rank(b)
+}
 
 import { relations } from 'drizzle-orm'
 

@@ -1,7 +1,7 @@
 import { count, sum, inArray, eq, and, lt, gte, asc } from 'drizzle-orm'
 import { db } from './index'
-import { products, productVariants, batches, orders, events } from './schema'
-import type { Batch, OrderStatus, EventType } from './schema'
+import { batches, orders, events } from './schema'
+import type { Batch, OrderStatus } from './schema'
 
 export async function getProducts() {
   const productsWithVariants = await db.query.products.findMany({
@@ -10,12 +10,12 @@ export async function getProducts() {
         with: {
           batches: {
             where: (batches, { ne }) => ne(batches.status, 'failed'),
-            orderBy: (batches, { asc }) => [asc(batches.size)],
           },
         },
+        orderBy: (variants, { asc }) => [asc(variants.createdAt)],
       },
     },
-    orderBy: (products, { asc }) => [asc(products.name)],
+    orderBy: (products, { asc }) => [asc(products.sortOrder), asc(products.name)],
   })
 
   const batchIds = productsWithVariants.flatMap(p =>
@@ -43,9 +43,9 @@ export async function getProductBySlug(slug: string) {
         with: {
           batches: {
             where: (batches, { ne }) => ne(batches.status, 'failed'),
-            orderBy: (batches, { asc }) => [asc(batches.size)],
           },
         },
+        orderBy: (variants, { asc }) => [asc(variants.createdAt)],
       },
     },
   })
@@ -204,8 +204,8 @@ export async function getAllBatchesWithCounts({ page = 1, pageSize = 10 } = {}) 
 
 export async function getProductsWithVariants() {
   return db.query.products.findMany({
-    with: { variants: true },
-    orderBy: (products, { asc }) => [asc(products.name)],
+    with: { variants: { orderBy: (variants, { asc }) => [asc(variants.createdAt)] } },
+    orderBy: (products, { asc }) => [asc(products.collection), asc(products.sortOrder), asc(products.name)],
   })
 }
 
