@@ -9,16 +9,19 @@ export const revalidate = 30
 
 type Props = {
   params: Promise<{ locale: string; slug: string }>
+  searchParams: Promise<{ variant?: string }>
 }
 
-export default async function ProductDetailPage({ params }: Props) {
+export default async function ProductDetailPage({ params, searchParams }: Props) {
   const { slug } = await params
+  const { variant: variantId } = await searchParams
   const t = await getTranslations('Product')
   const product = await getProductBySlug(slug)
 
   if (!product) notFound()
 
-  const variant = product.variants[0]
+  // ?variant=<id> selects a colour; unknown or missing ids fall back to the first
+  const variant = product.variants.find(v => v.id === variantId) ?? product.variants[0]
   if (!variant) notFound()
 
   const heroImage = variant.imageUrls?.[0] ?? null

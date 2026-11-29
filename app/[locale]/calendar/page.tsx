@@ -5,6 +5,7 @@ import { getEventsForPublic } from '@/lib/db/queries'
 import { Link } from '@/i18n/navigation'
 import { cn } from '@/lib/utils'
 import { photoUrl, SITE_PHOTOS } from '@/lib/photos'
+import { EVENT_TYPE_BADGE, EVENT_TYPE_LABEL_KEY } from '@/lib/event-types'
 import type { Event } from '@/lib/db/schema'
 
 export const dynamic = 'force-dynamic'
@@ -226,14 +227,10 @@ function EventCard({ event: ev, locale, t, dimmed }: CardProps) {
         <span
           className={cn(
             'absolute top-3 right-3 text-[10px] uppercase tracking-widest font-bold px-2 py-0.5 rounded-full',
-            ev.type === 'cyclo'
-              ? 'bg-hcc-accent/20 text-hcc-accent'
-              : ev.type === 'run'
-                ? 'bg-hcc-text/10 text-hcc-text'
-                : 'bg-hcc-elevated text-hcc-muted'
+            EVENT_TYPE_BADGE[ev.type]
           )}
         >
-          {ev.type === 'cyclo' ? t('typeCyclo') : ev.type === 'run' ? t('typeRun') : t('typeRace')}
+          {t(EVENT_TYPE_LABEL_KEY[ev.type])}
         </span>
 
         <div className="flex items-baseline gap-2 mb-4">
@@ -320,13 +317,9 @@ function EventRow({ event: ev, locale, t, dimmed }: CardProps) {
       </div>
       <span className={cn(
         'text-xs uppercase tracking-wide font-bold px-2.5 py-1 rounded-full shrink-0 hidden sm:inline-block',
-        ev.type === 'cyclo'
-          ? 'bg-hcc-accent/20 text-hcc-accent'
-          : ev.type === 'run'
-            ? 'bg-hcc-text/10 text-hcc-text'
-            : 'bg-hcc-elevated text-hcc-muted'
+        EVENT_TYPE_BADGE[ev.type]
       )}>
-        {ev.type === 'cyclo' ? t('typeCyclo') : ev.type === 'run' ? t('typeRun') : t('typeRace')}
+        {t(EVENT_TYPE_LABEL_KEY[ev.type])}
       </span>
     </li>
   )

@@ -6,16 +6,13 @@ import { Button } from '@/components/ui/button'
 import { Pagination } from '@/components/admin/Pagination'
 import { EventDeleteButton } from '@/components/admin/EventDeleteButton'
 import type { EventType } from '@/lib/db/schema'
+import { EVENT_TYPE_BADGE } from '@/lib/event-types'
 
 export const dynamic = 'force-dynamic'
 
 type Props = { searchParams: Promise<{ page?: string }> }
 
-const typeStyles: Record<EventType, string> = {
-  cyclo: 'bg-hcc-accent/20 text-hcc-accent',
-  race: 'bg-hcc-elevated text-hcc-muted',
-  run: 'bg-hcc-text/10 text-hcc-text',
-}
+const typeStyles = EVENT_TYPE_BADGE
 
 export default async function AdminEventsPage({ searchParams }: Props) {
   const { page: pageParam } = await searchParams
@@ -31,6 +28,7 @@ export default async function AdminEventsPage({ searchParams }: Props) {
     cyclo: t('typeCyclo'),
     race: t('typeRace'),
     run: t('typeRun'),
+    triathlon: t('typeTriathlon'),
   }
 
   return (

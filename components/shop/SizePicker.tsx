@@ -2,7 +2,7 @@ import { getTranslations } from 'next-intl/server'
 import { isBatchActive, formatPrice, cn } from '@/lib/utils'
 import { BatchProgress } from './BatchProgress'
 import { Link } from '@/i18n/navigation'
-import type { Batch } from '@/lib/db/schema'
+import { compareSizes, type Batch } from '@/lib/db/schema'
 
 type BatchWithCount = Batch & { orderCount: number }
 
@@ -10,8 +10,9 @@ type SizePickerProps = { batches: BatchWithCount[] }
 
 export async function SizePicker({ batches }: SizePickerProps) {
   const t = await getTranslations('SizePicker')
-  const open = batches.filter(isBatchActive)
-  const closed = batches.filter(b => !isBatchActive(b))
+  const bySize = (a: BatchWithCount, b: BatchWithCount) => compareSizes(a.size, b.size)
+  const open = batches.filter(isBatchActive).sort(bySize)
+  const closed = batches.filter(b => !isBatchActive(b)).sort(bySize)
   const sorted = [...open, ...closed]
 
   if (sorted.length === 0) {

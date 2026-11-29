@@ -221,14 +221,49 @@ az containerapp revision restart --name $APP --resource-group $RG \
 - **Nieuwe versie:** push naar `main`. Start de nieuwe versie niet (bv. een
   ontbrekende variabele), dan blijft de vorige versie gewoon draaien.
 
+## 12. Noodrem: automatisch stilleggen bij te hoge kosten
+
+Azure kent bij betalen per gebruik geen harde limiet. Daarom staat er een
+noodrem in de resource group `hcc-shop`:
+
+| Onderdeel | Naam | Wat het doet |
+|---|---|---|
+| Budget | `hcc-shop-noodrem` | $5 per maand op de resource group; bij 100% werkelijke kosten: mail + action group |
+| Action group | `hcc-shop-noodrem` | roept de webhook van het script aan |
+| Automation-account | `hcc-shop-noodrem` | voert het script `noodrem` uit met een eigen identiteit (rol Contributor, alleen op `hcc-shop`) |
+| Script (runbook) | `noodrem` | zet de actieve versie van de container app uit: geen verkeer, geen kosten |
+
+- **Vertraging:** Azure levert kostendata 8–24 uur later aan; de rem grijpt
+  dus pas daarna in. Met max. 1 kleine server blijft de overschrijding beperkt.
+- **Shop weer aanzetten:** Portal → Container App `hcc-shop` → **Revisions** →
+  laatste versie → **Activate**, of
+  `az containerapp revision activate --name hcc-shop --resource-group hcc-shop --revision <naam>`.
+  Een nieuwe push naar `main` maakt ook een nieuwe, actieve versie.
+- **Bedrag wijzigen:** Portal → Cost Management → Budgets → bereik resource group
+  `hcc-shop` → `hcc-shop-noodrem` → bedrag aanpassen.
+- **De webhook verloopt op 31-10-2030.** Maak daarvoor een nieuwe webhook aan op
+  het runbook `noodrem` en zet die in de action group.
+- Daarnaast mailt het budget `hcc-shop-budget` op het hele account bij 50% en 100% van $5.
+
+## Catalogus en productfoto's
+
+- **Producten en kleuren** staan in `scripts/seed.ts`. Na een wijziging:
+  `pnpm db:seed` (veilig op productie, maakt niets dubbel, verwijdert niets).
+- **Productfoto's:** zet ze in `product-images/<product-slug>/<kleur>.jpg`
+  (niet in git, bv. `product-images/afong-bib-shorts/clay.jpg`) en draai
+  `pnpm products:images`. Ze komen in de Supabase-bucket `products`.
+- **Prijzen** horen niet bij de catalogus: je kiest ze per bestelronde bij
+  **Admin → Batches → Nieuwe batch**, net als het minimumaantal (standaard 5,
+  zoals Gobik vraagt).
+- `pnpm db:seed:demo` maakt **nep**-bestellingen voor een aparte testdatabase en
+  weigert te draaien zonder `ALLOW_DEMO_SEED=yes`. Nooit op productie.
+
 ## Voor je live gaat
 
 - Stripe op **live**: `pk_live_...` als GitHub-variabele (en opnieuw uitrollen),
   `sk_live_...` en een live webhook (stap 9, in live-modus) als Azure-secrets.
-- De database bevat nog **demo-data** uit de seed (nep-bestellingen en
-  -batches). Die moet weg voor echte klanten de shop zien.
 - `SUPABASE_SERVICE_ROLE_KEY` hoort niet in productie; die is alleen nodig voor
-  `pnpm photos:upload` op je eigen computer.
+  `pnpm photos:upload` en `pnpm products:images` op je eigen computer.
 
 ## Later: eigen domein
 

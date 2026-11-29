@@ -101,6 +101,7 @@ export function EventForm({ mode, initial }: Props) {
             <option value="cyclo">Cyclo</option>
             <option value="race">Race</option>
             <option value="run">Run</option>
+            <option value="triathlon">Triathlon</option>
           </select>
         </div>
 

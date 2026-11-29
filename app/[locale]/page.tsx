@@ -1,6 +1,6 @@
 import { getTranslations, getLocale } from "next-intl/server";
 import Image from "next/image";
-import { ArrowRight, MapPin, Bike, Trophy, Footprints } from "lucide-react";
+import { ArrowRight, MapPin, Bike, Trophy, Footprints, Waves } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import LocationMap from "@/components/shop/LocationMap";
 import { PhotoMarquee } from "@/components/shop/PhotoMarquee";
@@ -13,6 +13,7 @@ const MEETING_MAPS_URL = `https://www.google.com/maps/dir/?api=1&destination=${M
 import { getUpcomingEvents, getTodaysEvent } from "@/lib/db/queries";
 import { cn } from "@/lib/utils";
 import type { EventType } from "@/lib/db/schema";
+import { EVENT_TYPE_BADGE, EVENT_TYPE_LABEL_KEY } from "@/lib/event-types";
 
 export const revalidate = 300;
 
@@ -20,25 +21,14 @@ const TYPE_META: Record<
   EventType,
   {
     icon: typeof Bike;
-    labelKey: "typeCyclo" | "typeRace" | "typeRun";
+    labelKey: (typeof EVENT_TYPE_LABEL_KEY)[EventType];
     badgeClass: string;
   }
 > = {
-  cyclo: {
-    icon: Bike,
-    labelKey: "typeCyclo",
-    badgeClass: "bg-hcc-accent/20 text-hcc-accent",
-  },
-  race: {
-    icon: Trophy,
-    labelKey: "typeRace",
-    badgeClass: "bg-hcc-elevated text-hcc-muted",
-  },
-  run: {
-    icon: Footprints,
-    labelKey: "typeRun",
-    badgeClass: "bg-hcc-text/10 text-hcc-text",
-  },
+  cyclo: { icon: Bike, labelKey: EVENT_TYPE_LABEL_KEY.cyclo, badgeClass: EVENT_TYPE_BADGE.cyclo },
+  race: { icon: Trophy, labelKey: EVENT_TYPE_LABEL_KEY.race, badgeClass: EVENT_TYPE_BADGE.race },
+  run: { icon: Footprints, labelKey: EVENT_TYPE_LABEL_KEY.run, badgeClass: EVENT_TYPE_BADGE.run },
+  triathlon: { icon: Waves, labelKey: EVENT_TYPE_LABEL_KEY.triathlon, badgeClass: EVENT_TYPE_BADGE.triathlon },
 };
 
 export default async function LandingPage() {

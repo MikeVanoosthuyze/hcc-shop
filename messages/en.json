@@ -56,7 +56,8 @@
     "todayCta": "View ride",
     "typeCyclo": "Cyclo",
     "typeRace": "Race",
-    "typeRun": "Run"
+    "typeRun": "Run",
+    "typeTriathlon": "Triathlon"
   },
   "Calendar": {
     "label": "Season 2026",
@@ -68,6 +69,7 @@
     "typeCyclo": "Cyclo",
     "typeRace": "Race",
     "typeRun": "Run",
+    "typeTriathlon": "Triathlon",
     "tentativeNote": "* A large part of our group is travelling, so these cyclos are subject to change.",
     "tentativeBadge": "Tentative",
     "pastEvents": "Past events",
@@ -81,11 +83,25 @@
     "label": "Language"
   },
   "Home": {
-    "collection": "Hombres Cycling Community — 2025 Collection",
+    "collection": "Hombres Cycling Community",
     "title": "Pre-orders",
     "description": "Select a size, authorize your card, and your order is placed. Payment is only collected when the batch reaches its minimum.",
     "empty": "No pre-orders open right now.",
     "emptySubtext": "Check back soon or follow us for updates."
+  },
+  "Shop": {
+    "collections": {
+      "afong": {
+        "label": "New — 2027",
+        "title": "AFONG — HCC Racing Department",
+        "description": "The 2027 race collection. Prices include a surcharge in support of Baief vzw."
+      },
+      "og": {
+        "label": "The original line",
+        "title": "OG Collection",
+        "description": "The collection where it all started."
+      }
+    }
   },
   "Product": {
     "back": "← All pre-orders",
@@ -247,7 +263,10 @@
       "submitting": "Creating…",
       "cancel": "Cancel",
       "invalidPrice": "Invalid price",
-      "createFailed": "Failed to create batch"
+      "createFailed": "Failed to create batch",
+      "minQuantity": "Minimum quantity",
+      "minQuantityHint": "Gobik produces from 5 pieces per size. Only use less for items without that minimum, such as decals.",
+      "invalidMinQuantity": "The minimum must be a whole number between 1 and 100"
     },
     "batchActions": {
       "confirmPrompt": "Are you sure you want to confirm this batch?",
@@ -277,6 +296,7 @@
       "typeCyclo": "Cyclo",
       "typeRace": "Race",
       "typeRun": "Run",
+      "typeTriathlon": "Triathlon",
       "edit": "Edit",
       "delete": "Delete",
       "deletePrompt": "Are you sure you want to delete this event?",

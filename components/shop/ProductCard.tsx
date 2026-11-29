@@ -20,7 +20,7 @@ export async function ProductCard({ product, variant }: ProductCardProps) {
     : null
 
   return (
-    <Link href={`/products/${product.slug}`} className="group block">
+    <Link href={`/products/${product.slug}?variant=${variant.id}`} className="group block">
       <article className={cn(
         'rounded-xl border overflow-hidden transition-all duration-200',
         'border-hcc-border bg-hcc-surface',
