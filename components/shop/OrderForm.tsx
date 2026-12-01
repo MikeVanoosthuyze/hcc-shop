@@ -150,7 +150,7 @@ export function OrderForm({ batch, batchId, clientSecret }: OrderFormProps) {
           {loading ? 'Processing…' : 'Authorize pre-order'}
         </Button>
         <p className="text-xs text-center text-[#888888]">
-          Your card will not be charged until this batch reaches its minimum.
+          Your card is only charged after the deadline, and only if this batch reaches its minimum.
         </p>
       </div>
     </form>

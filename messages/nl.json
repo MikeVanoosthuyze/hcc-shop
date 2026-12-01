@@ -85,7 +85,7 @@
   "Home": {
     "collection": "Hombres Cycling Community",
     "title": "Voorbestellingen",
-    "description": "Kies een maat, autoriseer je kaart en je bestelling is geplaatst. Betaling wordt alleen geïnd wanneer de batch zijn minimum bereikt.",
+    "description": "Kies een maat, autoriseer je kaart en je bestelling is geplaatst. Betaling wordt pas na de deadline geïnd, en alleen als de batch zijn minimum bereikt.",
     "empty": "Geen voorbestellingen open.",
     "emptySubtext": "Kom later terug of volg ons voor updates."
   },
@@ -107,7 +107,7 @@
     "back": "← Alle voorbestellingen",
     "preorder": "* Voorbestelling *",
     "howItWorksTitle": "Hoe het werkt",
-    "howItWorksText": "Kies je maat hieronder. Je kaart wordt geautoriseerd (geblokkeerd) maar niet belast. Zodra dit batch zijn minimum van 5 bestellingen bereikt, wordt de betaling geïnd en gaat je bestelling naar Gobik voor productie.",
+    "howItWorksText": "Kies je maat hieronder. Je kaart wordt geautoriseerd (geblokkeerd) maar niet belast. Bestellen kan tot de deadline, ook als het minimum van 5 bestellingen al bereikt is. Is het minimum gehaald, dan wordt de betaling na de deadline geïnd en gaat je bestelling naar Gobik voor productie.",
     "selectSize": "Kies maat"
   },
   "OrderNew": {
@@ -115,7 +115,7 @@
     "title": "Bevestig je reservatie",
     "size": "Maat",
     "price": "Prijs",
-    "disclaimer": "Je kaart wordt nu geautoriseerd maar alleen belast als dit batch zijn minimum bereikt. Geen kosten als het minimum niet bereikt wordt.",
+    "disclaimer": "Je kaart wordt nu geautoriseerd maar pas na de deadline belast, en alleen als deze batch zijn minimum bereikt. Geen kosten als het minimum niet bereikt wordt.",
     "feeNote": "Inclusief de Stripe-kosten van de duurste kaart. Zodra de batch bevestigd is, storten we automatisch terug wat Stripe minder aanrekent: met een gewone Europese bank- of kredietkaart krijg je {refund} terug. HCC maakt geen winst op je bestelling."
   },
   "OrderStatus": {
@@ -131,7 +131,7 @@
     "status": {
       "authorized": {
         "label": "Voorbestelling bevestigd",
-        "message": "Je voorbestelling is bevestigd. Je kaart is geautoriseerd maar nog niet belast. Betaling wordt alleen geïnd als dit batch zijn minimum bereikt."
+        "message": "Je voorbestelling is bevestigd. Je kaart is geautoriseerd maar nog niet belast. Betaling wordt pas na de deadline geïnd, en alleen als deze batch zijn minimum bereikt."
       },
       "captured": {
         "label": "Betaling verwerkt",
@@ -150,7 +150,7 @@
   "BatchProgress": {
     "confirmed": "Bevestigd — gaat naar productie",
     "failed": "Batch mislukt — autorisatie vrijgegeven",
-    "minimumReached": "Minimum bereikt — bevestiging volgt",
+    "minimumReached": "Minimum bereikt — bestellen kan nog tot de deadline",
     "oneMore": "Nog 1 bestelling nodig",
     "moreNeeded": "Nog {count} bestellingen nodig",
     "deadlinePassed": "Deadline verstreken",

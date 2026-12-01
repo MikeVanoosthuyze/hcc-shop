@@ -50,6 +50,8 @@ export const batches = pgTable('batches', {
   minQuantity: integer('min_quantity').notNull().default(5),
   deadline: timestamp('deadline', { withTimezone: true }).notNull(),
   status: batchStatusEnum('status').notNull().default('open'),
+  // When HCC was e-mailed that the batch is confirmed (lib/domain/notifications.ts)
+  notifiedAt: timestamp('notified_at', { withTimezone: true }),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
 })
 

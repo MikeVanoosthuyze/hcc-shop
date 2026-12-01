@@ -3,6 +3,8 @@
 // in lib/actions/batches.ts and check the session before calling in here.
 //
 // How a batch is settled:
+// 0. Collect: the batch stays open until its deadline, also after reaching
+//    its minimum, so more people can join (the admin can confirm earlier).
 // 1. Decide: one atomic UPDATE flips the batch from 'open' to 'confirmed' or
 //    'failed'. Only one caller can win, so concurrent calls cannot both decide.
 // 2. Settle: every 'authorized' order of a decided batch is captured
@@ -22,11 +24,13 @@ import { batches, orders, ALLOWED_SIZES } from '@/lib/db/schema'
 import {
   getOrderCountForBatch,
   getOpenExpiredBatches,
+  getUnnotifiedConfirmedBatchIds,
   getUnsettledBatchIds,
 } from '@/lib/db/queries'
 import type { Batch, Order, OrderStatus } from '@/lib/db/schema'
 import { stripe } from '@/lib/stripe'
 import { feeSurplus, shopPrice } from '@/lib/pricing'
+import { notifyBatchConfirmed } from '@/lib/domain/notifications'
 
 /** Marks our own surplus refunds, so a retry never refunds twice */
 const FEE_SURPLUS_REFUND = 'stripe_fee_surplus'
@@ -227,10 +231,15 @@ async function decideBatch(batchId: string, to: DecidedStatus): Promise<void> {
   }
 }
 
-/** Confirms the batch and captures its authorized orders. */
+/**
+ * Confirms the batch, captures its authorized orders and e-mails HCC what to
+ * order at Gobik (a failed e-mail is retried by the cron).
+ */
 export async function confirmBatch(batchId: string): Promise<SettleResult> {
   await decideBatch(batchId, 'confirmed')
-  return settleBatchOrders(batchId)
+  const result = await settleBatchOrders(batchId)
+  await notifyBatchConfirmed(batchId)
+  return result
 }
 
 /** Fails the batch and releases its authorized orders. */
@@ -239,6 +248,12 @@ export async function failBatch(batchId: string): Promise<SettleResult> {
   return settleBatchOrders(batchId)
 }
 
+/**
+ * Called after an order is saved. A batch stays open until its deadline,
+ * also once the minimum is reached, so more people can join; it is decided
+ * at the deadline by the cron (or by the first request after it). The admin
+ * can confirm earlier from the batch page.
+ */
 export async function checkAndProcessBatch(
   batchId: string
 ): Promise<'confirmed' | 'pending' | 'deadline_passed'> {
@@ -255,19 +270,16 @@ export async function checkAndProcessBatch(
     return batch.status === 'confirmed' ? 'confirmed' : 'deadline_passed'
   }
 
-  const orderCount = await getOrderCountForBatch(batchId)
+  if (batch.deadline >= new Date()) return 'pending'
 
+  const orderCount = await getOrderCountForBatch(batchId)
   if (orderCount >= batch.minQuantity) {
     await confirmBatch(batchId)
     return 'confirmed'
   }
 
-  if (batch.deadline < new Date()) {
-    await failBatch(batchId)
-    return 'deadline_passed'
-  }
-
-  return 'pending'
+  await failBatch(batchId)
+  return 'deadline_passed'
 }
 
 export type ProcessBatchesResult = {
@@ -277,7 +289,9 @@ export type ProcessBatchesResult = {
   retried: number
   /** Fee surpluses refunded (or found to be zero) */
   refunded: number
-  /** Batches or orders that still need attention (retried next run) */
+  /** E-mails to HCC about confirmed batches sent by retrying earlier failures */
+  notified: number
+  /** Batches, orders or e-mails that still need attention (retried next run) */
   errors: number
 }
 
@@ -287,7 +301,7 @@ export type ProcessBatchesResult = {
  * blocks the others.
  */
 export async function processExpiredBatches(): Promise<ProcessBatchesResult> {
-  const result: ProcessBatchesResult = { confirmed: 0, failed: 0, retried: 0, refunded: 0, errors: 0 }
+  const result: ProcessBatchesResult = { confirmed: 0, failed: 0, retried: 0, refunded: 0, notified: 0, errors: 0 }
   const decidedThisRun = new Set<string>()
 
   for (const batch of await getOpenExpiredBatches()) {
@@ -324,6 +338,15 @@ export async function processExpiredBatches(): Promise<ProcessBatchesResult> {
       console.error(`[batches] Failed to retry batch ${batchId}:`, err)
       result.errors++
     }
+  }
+
+  // Confirmed batches whose e-mail to HCC failed earlier (or was sent before
+  // e-mail was set up)
+  for (const batchId of await getUnnotifiedConfirmedBatchIds()) {
+    if (decidedThisRun.has(batchId)) continue
+    const notify = await notifyBatchConfirmed(batchId)
+    if (notify === 'sent') result.notified++
+    if (notify === 'failed') result.errors++
   }
 
   return result

@@ -164,6 +164,26 @@ export async function getUnsettledBatchIds(): Promise<string[]> {
   return rows.map(r => r.id)
 }
 
+/**
+ * Confirmed batches HCC has not been e-mailed about yet. Only recent ones
+ * (deadline at most 14 days ago), so setting up e-mail later does not flood
+ * the inbox with old batches.
+ */
+export async function getUnnotifiedConfirmedBatchIds(): Promise<string[]> {
+  const fourteenDaysAgo = new Date(Date.now() - 14 * 24 * 60 * 60 * 1000)
+  const rows = await db
+    .select({ id: batches.id })
+    .from(batches)
+    .where(
+      and(
+        eq(batches.status, 'confirmed'),
+        isNull(batches.notifiedAt),
+        gte(batches.deadline, fourteenDaysAgo)
+      )
+    )
+  return rows.map(r => r.id)
+}
+
 export async function getOrdersForBatch(
   batchId: string,
   statusFilter?: OrderStatus | OrderStatus[]

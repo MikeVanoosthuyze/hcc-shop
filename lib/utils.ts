@@ -65,7 +65,7 @@ export function getOrderStatusLabel(status: OrderStatus): string {
 export function getOrderStatusMessage(status: OrderStatus): string {
   const messages: Record<OrderStatus, string> = {
     authorized:
-      'Your pre-order is confirmed. Your card has been authorized but not charged. Payment will only be collected when this batch reaches its minimum.',
+      'Your pre-order is confirmed. Your card has been authorized but not charged. Payment is only collected after the deadline, and only if this batch reaches its minimum.',
     captured:
       'Your payment has been collected. This batch reached its minimum and your order is going to production with Gobik.',
     cancelled:
