@@ -268,11 +268,70 @@ noodrem in de resource group `hcc-shop`:
 - **Productfoto's:** zet ze in `product-images/<product-slug>/<kleur>.jpg`
   (niet in git, bv. `product-images/afong-bib-shorts/clay.jpg`) en draai
   `pnpm products:images`. Ze komen in de Supabase-bucket `products`.
-- **Prijzen** horen niet bij de catalogus: je kiest ze per bestelronde bij
-  **Admin → Batches → Nieuwe batch**, net als het minimumaantal (standaard 5,
-  zoals Gobik vraagt).
+- **Prijzen: HCC maakt geen winst en geen verlies.** In `scripts/seed.ts`
+  staat bij elk product de verkoopprijs: wat HCC per stuk moet ontvangen (bv.
+  `defaultSellingPrice: 7000` voor €70). Die wordt vooraf ingevuld bij
+  **Admin → Batches → Nieuwe batch**, waar je hem per bestelronde nog kan
+  aanpassen. Daar kies je ook het minimumaantal (standaard 5, zoals Gobik
+  vraagt).
+  - Stripe rekent per kaart iets anders: gewone Europese kaart 1,5%, Britse
+    kaart 2,5%, zakelijke Europese kaart 2,8%, niet-Europese kaart 3,15%,
+    telkens + €0,25. In België mag je geen toeslag vragen voor een duurdere
+    kaart, dus iedereen betaalt dezelfde **shopprijs**: de verkoopprijs plus de
+    kosten van de duurste kaart (€70 wordt €72,54).
+  - Zodra de batch bevestigd is en de kaarten afgeschreven zijn, leest de site
+    per bestelling wat Stripe echt aanrekende en **stort hij het teveel
+    automatisch terug** (bij een gewone Europese kaart €1,20 op €72,54). HCC
+    houdt zo precies de verkoopprijs over. Lukt een terugstorting niet meteen,
+    dan probeert de cron het elk uur opnieuw; dubbel terugstorten kan niet.
+  - In **Admin → Batches → (batch)** zie je per bestelling de Stripe-kosten en
+    wat er teruggestort is. De klant ziet het op zijn bestelpagina.
+  - De tarieven staan in `lib/pricing.ts`. Verandert Stripe ze, pas ze daar aan.
 - `pnpm db:seed:demo` maakt **nep**-bestellingen voor een aparte testdatabase en
   weigert te draaien zonder `ALLOW_DEMO_SEED=yes`. Nooit op productie.
+
+## Een bestelronde en de e-mail naar HCC
+
+Zo loopt een batch:
+
+1. De admin opent een batch (product, kleur, maat, deadline van max. 6 dagen).
+2. Klanten bestellen tot de deadline. Hun kaart wordt alleen geblokkeerd. Ook
+   als het minimum al gehaald is, blijft de batch open, zodat meer mensen
+   kunnen meedoen.
+3. **Na de deadline** (binnen het uur, via de cron) beslist de site: minimum
+   gehaald → alle kaarten afschrijven en het teveel aan Stripe-kosten
+   terugstorten; anders → alle blokkeringen vrijgeven, niemand betaalt iets.
+   Wil je niet wachten, dan kan je een batch ook zelf bevestigen of laten
+   mislukken met de knoppen op de batchpagina in de admin.
+4. Bij een bevestigde batch krijgt HCC een **e-mail** met wat er bij Gobik
+   besteld moet worden en wie besteld heeft (als e-mail is ingesteld,
+   hieronder). Het bestellen bij Gobik doe je zelf.
+
+**E-mail instellen (gratis, via [Resend](https://resend.com)):**
+
+1. Maak een account aan op resend.com met het e-mailadres dat de meldingen
+   moet krijgen. Zonder eigen domein stuurt Resend alleen naar dat adres
+   (vanaf `onboarding@resend.dev`), en dat volstaat voor deze melding.
+2. **API Keys → Create API key** (rechten: *Sending access*). Kopieer de
+   sleutel (`re_...`) naar je wachtwoordbeheerder; Resend toont hem maar één
+   keer.
+3. Zet de sleutel en het adres op de container app, en de URL voor de link
+   naar de admin in de e-mail:
+
+```bash
+az containerapp secret set --name $APP --resource-group $RG \
+  --secrets resend-api-key='<re_...>'
+az containerapp update --name $APP --resource-group $RG \
+  --set-env-vars RESEND_API_KEY=secretref:resend-api-key \
+    NOTIFY_EMAIL='<adres van het Resend-account>' \
+    APP_URL="https://$(az containerapp show --name $APP --resource-group $RG \
+      --query properties.configuration.ingress.fqdn -o tsv)"
+```
+
+Meerdere ontvangers kan pas met een eigen domein (in Resend verifiëren, dan
+`NOTIFY_EMAIL='a@...,b@...'` en `EMAIL_FROM='HCC Shop <shop@jullie-domein.be>'`).
+Lukt een e-mail niet, dan probeert de cron het elk uur opnieuw; elke batch
+krijgt er maar één.
 
 ## Voor je live gaat
 

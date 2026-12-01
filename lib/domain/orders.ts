@@ -240,7 +240,7 @@ export async function confirmOrder(paymentIntentId: string): Promise<ConfirmOrde
     throw new Error(`Failed to save order for PaymentIntent ${paymentIntent.id}`)
   }
 
-  // Immediately check if this order pushed the batch over the MOQ threshold
+  // Settles right away if the batch closed in the meantime (see checkAndProcessBatch)
   const batchResult = await checkAndProcessBatch(batch.id)
 
   return { status: 'ok', orderId: order.id, batchResult }

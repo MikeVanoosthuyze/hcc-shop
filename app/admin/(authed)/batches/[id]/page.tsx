@@ -50,9 +50,11 @@ export default async function AdminBatchDetailPage({ params }: Props) {
         {batch.status === 'open' && <BatchAdminActions batchId={batch.id} />}
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
         {[
           { label: t('colPrice'), value: formatPrice(batch.price) },
+          // Batches from before fee refunds have no selling price
+          { label: t('colSellingPrice'), value: batch.sellingPrice === null ? '—' : formatPrice(batch.sellingPrice) },
           { label: t('colMinQty'), value: batch.minQuantity },
           { label: t('colDeadline'), value: deadlineFormatted },
           { label: t('colStatus'), value: batchStatusLabels[batch.status] },
@@ -83,7 +85,7 @@ export default async function AdminBatchDetailPage({ params }: Props) {
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-[#2a2a2a] bg-[#141414]">
-                {(['colName', 'colEmail', 'colAmount', 'colStatus', 'colDate'] as const).map(h => (
+                {(['colName', 'colEmail', 'colAmount', 'colFee', 'colRefund', 'colStatus', 'colDate'] as const).map(h => (
                   <th key={h} className="text-left px-4 py-3 text-xs uppercase tracking-widest text-[#888888] font-medium">
                     {t(h)}
                   </th>
@@ -96,6 +98,8 @@ export default async function AdminBatchDetailPage({ params }: Props) {
                   <td className="px-4 py-3 text-[#f5f5f5]">{order.customerName}</td>
                   <td className="px-4 py-3 text-[#888888]">{order.customerEmail}</td>
                   <td className="px-4 py-3 text-[#f5f5f5]">{formatPrice(order.amount)}</td>
+                  <td className="px-4 py-3 text-[#888888]">{order.stripeFee === null ? '—' : formatPrice(order.stripeFee)}</td>
+                  <td className="px-4 py-3 text-[#888888]">{order.feeRefund === null ? '—' : formatPrice(order.feeRefund)}</td>
                   <td className="px-4 py-3">
                     <span className="text-xs uppercase tracking-wide text-[#888888]">
                       {orderStatusLabels[order.status]}

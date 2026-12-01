@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import type { Batch, ProductVariant, Product } from '@/lib/db/schema'
 import { formatPrice } from '@/lib/utils'
+import { expectedStandardRefund } from '@/lib/pricing'
 import { saveCheckoutDetails } from '@/lib/actions/checkout'
 
 type OrderFormProps = {
@@ -21,6 +22,7 @@ type OrderFormProps = {
 export function OrderForm({ batch, batchId, clientSecret }: OrderFormProps) {
   const locale = useLocale()
   const tNotices = useTranslations('Notices')
+  const tOrder = useTranslations('OrderNew')
   const stripe = useStripe()
   const elements = useElements()
 
@@ -85,6 +87,11 @@ export function OrderForm({ batch, batchId, clientSecret }: OrderFormProps) {
         <p className="text-sm text-[#888888]">
           Size: {batch.size} &nbsp;·&nbsp; {formatPrice(batch.price)}
         </p>
+        {batch.sellingPrice !== null && (
+          <p className="text-xs text-[#888888] leading-relaxed pt-1">
+            {tOrder('feeNote', { refund: formatPrice(expectedStandardRefund(batch.price, batch.sellingPrice)) })}
+          </p>
+        )}
       </div>
 
       {/* Customer fields */}
@@ -143,7 +150,7 @@ export function OrderForm({ batch, batchId, clientSecret }: OrderFormProps) {
           {loading ? 'Processing…' : 'Authorize pre-order'}
         </Button>
         <p className="text-xs text-center text-[#888888]">
-          Your card will not be charged until this batch reaches its minimum.
+          Your card is only charged after the deadline, and only if this batch reaches its minimum.
         </p>
       </div>
     </form>

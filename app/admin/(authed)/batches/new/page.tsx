@@ -2,21 +2,31 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { useTranslations } from 'next-intl'
+import { useFormatter, useTranslations } from 'next-intl'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { createBatch } from '@/lib/actions/batches'
 import { ALLOWED_SIZES } from '@/lib/db/schema'
+import { expectedStandardRefund, shopPrice } from '@/lib/pricing'
+
+type ProductOption = {
+  id: string
+  name: string
+  // What HCC must receive per item (euro-cents), set via scripts/seed.ts
+  defaultSellingPrice: number | null
+  variants: { id: string; name: string }[]
+}
 
 export default function CreateBatchPage() {
   const router = useRouter()
   const t = useTranslations('Admin.newBatch')
-  const [products, setProducts] = useState<{ id: string; name: string; variants: { id: string; name: string }[] }[]>([])
+  const format = useFormatter()
+  const [products, setProducts] = useState<ProductOption[]>([])
   const [selectedProductId, setSelectedProductId] = useState('')
   const [selectedVariantId, setSelectedVariantId] = useState('')
   const [size, setSize] = useState('')
-  const [priceEur, setPriceEur] = useState('')
+  const [sellingPriceEur, setSellingPriceEur] = useState('')
   const [minQuantity, setMinQuantity] = useState('5')
   const [deadline, setDeadline] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -33,14 +43,26 @@ export default function CreateBatchPage() {
   const selectedProduct = products.find(p => p.id === selectedProductId)
   const variants = selectedProduct?.variants ?? []
 
+  // NaN while the field is empty or invalid
+  const sellingPriceCents = Math.round(parseFloat(sellingPriceEur) * 100)
+  const validSellingPrice = Number.isFinite(sellingPriceCents) && sellingPriceCents > 0
+  const euro = (cents: number) => format.number(cents / 100, { style: 'currency', currency: 'EUR' })
+
+  function selectProduct(productId: string) {
+    setSelectedProductId(productId)
+    setSelectedVariantId('')
+    // Pre-fill the product's selling price; the admin can still change it
+    const defaultSellingPrice = products.find(p => p.id === productId)?.defaultSellingPrice
+    if (defaultSellingPrice) setSellingPriceEur((defaultSellingPrice / 100).toFixed(2))
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setError(null)
     setLoading(true)
 
     try {
-      const priceCents = Math.round(parseFloat(priceEur) * 100)
-      if (isNaN(priceCents) || priceCents <= 0) throw new Error(t('invalidPrice'))
+      if (!validSellingPrice) throw new Error(t('invalidPrice'))
 
       const minimum = Number(minQuantity)
       if (!Number.isInteger(minimum) || minimum < 1 || minimum > 100) {
@@ -50,7 +72,7 @@ export default function CreateBatchPage() {
       await createBatch({
         variantId: selectedVariantId,
         size,
-        price: priceCents,
+        sellingPrice: sellingPriceCents,
         minQuantity: minimum,
         deadline: new Date(deadline),
       })
@@ -75,7 +97,7 @@ export default function CreateBatchPage() {
           <select
             required
             value={selectedProductId}
-            onChange={e => { setSelectedProductId(e.target.value); setSelectedVariantId('') }}
+            onChange={e => selectProduct(e.target.value)}
             className="w-full rounded-lg border border-[#2a2a2a] bg-[#141414] text-[#f5f5f5] px-3 py-2 text-sm"
           >
             <option value="">{t('selectProduct')}</option>
@@ -111,13 +133,22 @@ export default function CreateBatchPage() {
         </div>
 
         <div className="space-y-1.5">
-          <Label className="text-xs uppercase tracking-widest text-hcc-muted">{t('price')}</Label>
+          <Label className="text-xs uppercase tracking-widest text-hcc-muted">{t('sellingPrice')}</Label>
           <Input
             type="number" step="0.01" min="0.01" required
-            value={priceEur} onChange={e => setPriceEur(e.target.value)}
+            value={sellingPriceEur} onChange={e => setSellingPriceEur(e.target.value)}
             placeholder="51.00"
             className="bg-[#141414] border-[#2a2a2a] text-[#f5f5f5]"
           />
+          <p className="text-xs text-[#888888]">{t('sellingPriceHint')}</p>
+          {validSellingPrice && (
+            <p className="text-xs text-[#f5f5f5]">
+              {t('shopPriceHint', {
+                shopPrice: euro(shopPrice(sellingPriceCents)),
+                refund: euro(expectedStandardRefund(shopPrice(sellingPriceCents), sellingPriceCents)),
+              })}
+            </p>
+          )}
         </div>
 
         <div className="space-y-1.5">

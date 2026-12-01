@@ -72,7 +72,12 @@ export default async function OrderStatusPage({ params }: Props) {
           <div className="border-t border-hcc-border pt-4 flex justify-between items-baseline">
             <div>
               <p className="hcc-label mb-0.5">{t('amount')}</p>
-              <p className="text-hcc-text">{formatPrice(order.amount)}</p>
+              <p className="text-hcc-text">{formatPrice(order.amount - (order.feeRefund ?? 0))}</p>
+              {!!order.feeRefund && (
+                <p className="text-xs text-hcc-muted">
+                  {t('feeRefunded', { charged: formatPrice(order.amount), refund: formatPrice(order.feeRefund) })}
+                </p>
+              )}
             </div>
             <div className="text-right">
               <p className="hcc-label mb-0.5">{t('name')}</p>
