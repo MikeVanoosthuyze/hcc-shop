@@ -116,7 +116,15 @@
     "size": "Size",
     "price": "Price",
     "disclaimer": "Your card is authorized now but only charged after the deadline, and only if this batch reaches its minimum. No charge if it doesn't.",
-    "feeNote": "Includes the Stripe fee of the most expensive card. Once the batch is confirmed, we automatically refund whatever Stripe charges less: {refund} with a standard European debit or credit card. HCC makes no profit on your order."
+    "feeNote": "Includes the Stripe fee of the most expensive card. Once the batch is confirmed, we automatically refund whatever Stripe charges less: {refund} with a standard European debit or credit card. HCC makes no profit on your order.",
+    "nameLabel": "Full name",
+    "namePlaceholder": "Your name",
+    "emailLabel": "Email address",
+    "emailPlaceholder": "you@example.com",
+    "paymentDetails": "Payment details",
+    "submit": "Authorize pre-order",
+    "submitting": "Processing…",
+    "chargeNote": "Your card is only charged after the deadline, and only if this batch reaches its minimum."
   },
   "OrderStatus": {
     "reference": "Order reference",

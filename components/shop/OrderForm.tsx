@@ -80,12 +80,12 @@ export function OrderForm({ batch, batchId, clientSecret }: OrderFormProps) {
     <form onSubmit={handleSubmit} className="space-y-6">
       {/* Order summary */}
       <div className="rounded-xl border border-[#2a2a2a] bg-[#141414] p-4 space-y-1">
-        <p className="text-xs uppercase tracking-widest text-[#888888]">Pre-ordering</p>
+        <p className="text-xs uppercase tracking-widest text-[#888888]">{tOrder('preorder')}</p>
         <p className="font-bold uppercase">
           {batch.variant.product.name} — {batch.variant.name}
         </p>
         <p className="text-sm text-[#888888]">
-          Size: {batch.size} &nbsp;·&nbsp; {formatPrice(batch.price)}
+          {tOrder('size')}: {batch.size} &nbsp;·&nbsp; {formatPrice(batch.price)}
         </p>
         {batch.sellingPrice !== null && (
           <p className="text-xs text-[#888888] leading-relaxed pt-1">
@@ -98,7 +98,7 @@ export function OrderForm({ batch, batchId, clientSecret }: OrderFormProps) {
       <div className="space-y-4">
         <div className="space-y-1.5">
           <Label htmlFor="name" className="text-xs uppercase tracking-widest text-[#888888]">
-            Full name
+            {tOrder('nameLabel')}
           </Label>
           <Input
             id="name"
@@ -106,14 +106,14 @@ export function OrderForm({ batch, batchId, clientSecret }: OrderFormProps) {
             required
             value={customerName}
             onChange={e => setCustomerName(e.target.value)}
-            placeholder="Your name"
+            placeholder={tOrder('namePlaceholder')}
             className="bg-[#141414] border-[#2a2a2a] text-[#f5f5f5] placeholder:text-[#555]"
           />
         </div>
 
         <div className="space-y-1.5">
           <Label htmlFor="email" className="text-xs uppercase tracking-widest text-[#888888]">
-            Email address
+            {tOrder('emailLabel')}
           </Label>
           <Input
             id="email"
@@ -121,7 +121,7 @@ export function OrderForm({ batch, batchId, clientSecret }: OrderFormProps) {
             required
             value={customerEmail}
             onChange={e => setCustomerEmail(e.target.value)}
-            placeholder="your@email.com"
+            placeholder={tOrder('emailPlaceholder')}
             className="bg-[#141414] border-[#2a2a2a] text-[#f5f5f5] placeholder:text-[#555]"
           />
         </div>
@@ -130,7 +130,7 @@ export function OrderForm({ batch, batchId, clientSecret }: OrderFormProps) {
       {/* Stripe Payment Element */}
       <div>
         <p className="text-xs uppercase tracking-widest text-[#888888] mb-3">
-          Payment details
+          {tOrder('paymentDetails')}
         </p>
         <PaymentElement />
       </div>
@@ -147,10 +147,10 @@ export function OrderForm({ batch, batchId, clientSecret }: OrderFormProps) {
           disabled={!stripe || loading}
           className="w-full bg-[#e8a0a0] hover:bg-[#d48080] text-[#0a0a0a] font-bold uppercase tracking-wide"
         >
-          {loading ? 'Processing…' : 'Authorize pre-order'}
+          {loading ? tOrder('submitting') : tOrder('submit')}
         </Button>
         <p className="text-xs text-center text-[#888888]">
-          Your card is only charged after the deadline, and only if this batch reaches its minimum.
+          {tOrder('chargeNote')}
         </p>
       </div>
     </form>
