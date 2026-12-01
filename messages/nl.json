@@ -116,7 +116,15 @@
     "size": "Maat",
     "price": "Prijs",
     "disclaimer": "Je kaart wordt nu geautoriseerd maar pas na de deadline belast, en alleen als deze batch zijn minimum bereikt. Geen kosten als het minimum niet bereikt wordt.",
-    "feeNote": "Inclusief de Stripe-kosten van de duurste kaart. Zodra de batch bevestigd is, storten we automatisch terug wat Stripe minder aanrekent: met een gewone Europese bank- of kredietkaart krijg je {refund} terug. HCC maakt geen winst op je bestelling."
+    "feeNote": "Inclusief de Stripe-kosten van de duurste kaart. Zodra de batch bevestigd is, storten we automatisch terug wat Stripe minder aanrekent: met een gewone Europese bank- of kredietkaart krijg je {refund} terug. HCC maakt geen winst op je bestelling.",
+    "nameLabel": "Volledige naam",
+    "namePlaceholder": "Je naam",
+    "emailLabel": "E-mailadres",
+    "emailPlaceholder": "jij@voorbeeld.be",
+    "paymentDetails": "Betaalgegevens",
+    "submit": "Voorbestelling plaatsen",
+    "submitting": "Bezig…",
+    "chargeNote": "Je kaart wordt pas na de deadline belast, en alleen als deze batch zijn minimum bereikt."
   },
   "OrderStatus": {
     "reference": "Bestelling referentie",
